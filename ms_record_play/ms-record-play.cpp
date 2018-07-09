@@ -94,8 +94,8 @@ public:
 		if (!opt.compare("r")) {
 			c.enable_stream(RS2_STREAM_DEPTH, -1, DEPTH_RES_WIDTH, DEPTH_RES_HEIGTH,
 				RS2_FORMAT_Z16, FRAME_RATE);
-			c.enable_stream(RS2_STREAM_COLOR); /*, -1, COLOR_RES_WIDTH, COLOR_RES_HEIGTH,
-				RS2_FORMAT_RGB8, FRAME_RATE);*/
+			c.enable_stream(RS2_STREAM_COLOR, -1, COLOR_RES_WIDTH, COLOR_RES_HEIGTH,
+				RS2_FORMAT_RGB8, FRAME_RATE);
 			c.enable_record_to_file(filename);
 		} else
 			c.enable_device_from_file(filename);
