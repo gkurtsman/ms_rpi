@@ -94,8 +94,8 @@ public:
 		if (!opt.compare("r")) {
 			c.enable_stream(RS2_STREAM_DEPTH, -1, DEPTH_RES_WIDTH, DEPTH_RES_HEIGTH,
 				RS2_FORMAT_Z16, FRAME_RATE);
-			c.enable_stream(RS2_STREAM_COLOR, -1, COLOR_RES_WIDTH, COLOR_RES_HEIGTH,
-				RS2_FORMAT_RGB8, FRAME_RATE);
+			c.enable_stream(RS2_STREAM_COLOR); /*, -1, COLOR_RES_WIDTH, COLOR_RES_HEIGTH,
+				RS2_FORMAT_RGB8, FRAME_RATE);*/
 			c.enable_record_to_file(filename);
 		} else
 			c.enable_device_from_file(filename);
@@ -260,7 +260,7 @@ HERE: to include post-processing
 	if (!opt.compare("p")) {	// play recorded file
 		int64_t playback_total_duration = playback.get_duration().count();
 		std::string total_time = pretty_time(std::chrono::nanoseconds(playback_total_duration));
-#if (ARCH == arm)
+#if ARCH == 1
 		printf ("total_time=%lldns, equal to %s\n",playback_total_duration,total_time.c_str());
 #else
 		printf ("total_time=%ldns, equal to %s\n",playback_total_duration,total_time.c_str());
