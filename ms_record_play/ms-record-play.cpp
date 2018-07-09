@@ -1,0 +1,365 @@
+// License: Apache 2.0. See LICENSE file in root directory.
+// Copyright(c) 2015-2017 Intel Corporation. All Rights Reserved.
+// Copyright(c) 2018 Microset LTD. All Rights Reserved.
+// Author: Gennadiy Kurtsman gkurtsman@microset.ru
+
+#include <librealsense2/rs.hpp> // Include RealSense Cross Platform API
+#include <librealsense2/rsutil.h>
+#include "example.hpp"          // Include short list of convenience functions for rendering
+#include <chrono>
+
+#include <imgui.h>
+#include "imgui_impl_glfw.h"
+
+// Includes for time display
+#include <sstream>
+#include <iostream>
+#include <iomanip>
+#include <unistd.h>
+#include "example.hpp"              // Include short list of convenience functions for rendering
+
+#include <sys/time.h>
+#include <string>
+#include <poll.h>
+#include <map>
+#include <algorithm>
+#include <mutex>                    // std::mutex, std::lock_guard
+#include <cmath>                    // std::ceil
+
+#define DEBUG_MSR
+#include <librealsense2/debug.h>
+#include "ms-record-play.h"
+
+const std::string no_camera_message = "No camera connected, please connect";
+const std::string platform_camera_name = "Platform Camera";
+
+// Helper function for dispaying time conveniently
+std::string pretty_time(std::chrono::nanoseconds duration);
+void draw_seek_bar(rs2::playback& playback, int* seek_pos, float2& location, float width);
+// Helper function for dispaying time conveniently
+std::string pretty_time(std::chrono::nanoseconds duration);
+
+	rs2::disparity_transform depth2disparity;
+	rs2::disparity_transform disparity2depth(false);
+	rs2::spatial_filter spat;
+	rs2::temporal_filter temp;
+
+static void usage (std::string& prog_name)
+{
+	std::size_t found = prog_name.find_last_of("/\\");
+	std::string fn = prog_name.substr(found+1,1000);
+	printf ("usage: %s <arg>\n",fn.c_str());
+	printf ("       arg is {-r,-p} [<file name>] - either (record to: '-r')\n");
+	printf ("       or (play from: '-w') file 'file name'.\n");
+	printf ("       If there isn't file name argument, default file name is 'a'.\n");
+	printf ("       extension 'bag' is added to file name by the program\n");
+}
+ 
+	rs2::align align_to(RS2_STREAM_DEPTH);
+	rs2::colorizer color_map;
+
+class device_container
+{
+    // Helper struct per pipeline
+    struct view_port
+    {
+        std::map<int, rs2::frame> frames_per_stream;
+        rs2::colorizer colorize_frame;
+        texture tex;
+        rs2::pipeline pipe;
+        rs2::pipeline_profile profile;
+    };
+
+public:
+
+	rs2::pipeline pipe;
+	rs2::frameset frames;
+	long frame_count;
+
+    void enable_device(std::string& opt, std::string& filename)
+    {
+		std::string str ("0");
+        std::lock_guard<std::mutex> lock(_mutex);
+		show = true;
+		frame_count = 0;
+		filename+=".bag";	/* TODO: to add durability of record to file_name */
+		// Create a shared pointer to a pipeline
+
+		// Start streaming with default configuration
+		pipe.start();
+
+		// Initialize a shared pointer to a device with the current device on the pipeline
+		rs2::device device = pipe.get_active_profile().get_device();
+        // Create a pipeline from the given device
+		pipe.stop();
+        rs2::config c;
+		if (!opt.compare("r")) {
+			c.enable_stream(RS2_STREAM_DEPTH, -1, DEPTH_RES_WIDTH, DEPTH_RES_HEIGTH,
+				RS2_FORMAT_Z16, FRAME_RATE);
+			c.enable_stream(RS2_STREAM_COLOR, -1, COLOR_RES_WIDTH, COLOR_RES_HEIGTH,
+				RS2_FORMAT_RGB8, FRAME_RATE);
+			c.enable_record_to_file(filename);
+		} else
+			c.enable_device_from_file(filename);
+        // Start the pipeline with the configuration
+        rs2::pipeline_profile profile = pipe.start(c);
+        // Hold it internally
+
+        _devices.emplace(str, view_port{ {},{},{}, pipe, profile });
+
+	}
+
+    void remove_devices(const rs2::event_information& info)
+    {
+        std::lock_guard<std::mutex> lock(_mutex);
+        // Go over the list of devices and check if it was disconnected
+        auto itr = _devices.begin();
+        while(itr != _devices.end())
+        {
+            if (info.was_removed(itr->second.profile.get_device()))
+            {
+                itr = _devices.erase(itr);
+            }
+            else
+            {
+                ++itr;
+            }
+        }
+    }
+
+    size_t device_count()
+    {
+        std::lock_guard<std::mutex> lock(_mutex);
+        return _devices.size();
+    }
+
+    int stream_count()
+    {
+        std::lock_guard<std::mutex> lock(_mutex);
+        int count = 0;
+        for (auto&& sn_to_dev : _devices)
+        {
+            for (auto&& stream : sn_to_dev.second.frames_per_stream)
+            {
+                if (stream.second)
+                {
+                    count++;
+                }
+            }
+        }
+        return count;
+    }
+
+    void poll_frames()
+    {
+        std::lock_guard<std::mutex> lock(_mutex);
+        // Go over all device
+        for (auto&& view : _devices)
+        {
+            // Ask each pipeline if there are new frames available
+            if (view.second.pipe.poll_for_frames(&frames))
+            {
+				frame_count++;
+				// postprocessing:
+				frames = align_to.process(frames);
+				rs2::frame depth = frames.get_depth_frame();
+#if 1
+				depth = depth2disparity.process(depth);
+				depth = spat.process(depth);
+				depth = temp.process(depth);
+				depth = disparity2depth.process(depth);
+#endif
+				/* determinating width and height for information aim */
+				if (show) {
+					rs2_intrinsics intr =
+						depth.get_profile().as<rs2::video_stream_profile>().get_intrinsics();
+					printf ("picture widts = %d, height = %d, rate = %d\n",
+						intr.width, intr.height, FRAME_RATE);
+					show = false;
+				}
+
+				for (int i = 0; i < frames.size(); i++)
+				{
+					rs2::frame new_frame = frames[i];
+					int stream_id = new_frame.get_profile().unique_id();
+					view.second.frames_per_stream[stream_id] = view.second.colorize_frame(new_frame);
+				}
+			}
+		}
+	}
+	void render_textures(int cols, int rows, float view_width, float view_height)
+    {
+        std::lock_guard<std::mutex> lock(_mutex);
+        int stream_no = 0;
+        for (auto&& view : _devices)
+        {
+            // For each device get its frames
+            for (auto&& id_to_frame : view.second.frames_per_stream)
+            {
+                // If the frame is available
+                if (id_to_frame.second)
+                {
+                    view.second.tex.upload(id_to_frame.second);
+                }
+                rect frame_location{ view_width * (stream_no % cols), view_height * (stream_no / cols), view_width, view_height };
+                if (rs2::video_frame vid_frame = id_to_frame.second.as<rs2::video_frame>())
+                {
+                    rect adjuested = frame_location.adjust_ratio({ static_cast<float>(vid_frame.get_width())
+                                                                 , static_cast<float>(vid_frame.get_height()) });
+                    view.second.tex.show(adjuested);
+                    stream_no++;
+                }
+            }
+        }
+    }
+private:
+	bool show;
+    std::mutex _mutex;
+    std::map<std::string, view_port> _devices;
+};
+
+
+int main(int argc, char * argv[]) try
+{
+/*
+	rs2::decimation_filter dec;
+	dec.set_option(RS2_OPTION_FILTER_MAGNITUDE, 2);
+HERE: to include post-processing
+*/
+
+	std::string pname (argv[0]);
+    device_container connected_devices;
+
+	if (argc < 2) {
+		usage (pname);
+		return EXIT_FAILURE;
+	}
+
+	std::string opt;
+	opt += (char)getopt(argc, argv, "r::p::");
+	std::string filename = argv[1];
+
+	if ((opt.compare("r")) && (opt.compare("p")))
+		usage(pname);
+	else { 
+		if (strlen((const char*)&optarg) != 0) {
+			dbg ("optarg=%s",optarg);
+			filename = optarg;
+		} else
+			filename = "a";
+	}
+
+	connected_devices.enable_device(opt, filename);
+
+	struct timeval tv;
+	int ret = gettimeofday(&tv, NULL);
+	time_t begin_sec = tv.tv_sec;
+	time_t end_sec = begin_sec;
+	rs2::device device = connected_devices.pipe.get_active_profile().get_device();
+	rs2::playback playback = device.as<rs2::playback>();
+	int seek_pos;
+
+	if (!opt.compare("p")) {	// play recorded file
+		int64_t playback_total_duration = playback.get_duration().count();
+		std::string total_time = pretty_time(std::chrono::nanoseconds(playback_total_duration));
+		printf ("total_time=%ldns, equal to %s\n",playback_total_duration,total_time.c_str());
+	    window app(1280, 960, "CPP Multi-Camera Example");
+		while (app && (end_sec - begin_sec < playback_total_duration/1000000000)) {
+			auto playback_status = playback.current_status();
+	       	connected_devices.poll_frames();
+			auto total_number_of_streams = connected_devices.stream_count();
+			if (total_number_of_streams == 0) {
+				draw_text(int(std::max(0.f, (app.width() / 2) - no_camera_message.length() * 3)),
+				int(app.height() / 2), no_camera_message.c_str());
+			} else {
+            	float2 location = { app.width() / 4, 4 * app.height() / 5 + 110 };
+//            	draw_seek_bar(playback , &seek_pos, location, app.width() / 2);
+				int cols = int(std::ceil(std::sqrt(total_number_of_streams)));
+				int rows = int(std::ceil(total_number_of_streams / static_cast<float>(cols)));
+
+				float view_width = (app.width() / cols);
+				float view_height = (app.height() / rows);
+
+				connected_devices.render_textures(cols, rows, view_width, view_height);
+			}
+			ret = gettimeofday(&tv, NULL);
+			end_sec = tv.tv_sec;
+		}
+		printf ("frame count = %ld\n",connected_devices.frame_count);
+	} else {
+		printf ("to stop, print symbol 's' and <enter>\n");
+		while (/* (end_sec - begin_sec) < (REC_DURATION + 1)*/ 1) {
+			ret = gettimeofday(&tv, NULL);
+			end_sec = tv.tv_sec;
+			struct pollfd pfd = { STDIN_FILENO, POLLIN, 0 };
+			std::string line;
+			ret = poll(&pfd, 1, 1);  // timeout of 1ms
+			if(ret == 1) {
+				std::getline(std::cin, line);
+				if (line.c_str()[0] == 's')
+				break;
+			}
+		}
+	}
+//	connected_devices.~device_container();
+	return EXIT_SUCCESS;
+}
+catch (const rs2::error & e)
+{
+    std::cerr << "RealSense error calling " << e.get_failed_function() << "(" << e.get_failed_args() << "):\n    " << e.what() << std::endl;
+    return EXIT_FAILURE;
+}
+catch (const std::exception & e)
+{
+    std::cerr << e.what() << std::endl;
+    return EXIT_FAILURE;
+}
+
+void draw_seek_bar(rs2::playback& playback, int* seek_pos, float2& location, float width)
+{
+    int64_t playback_total_duration = playback.get_duration().count();
+    auto progress = playback.get_position();
+    double part = (1.0 * progress) / playback_total_duration;
+    *seek_pos = static_cast<int>(std::max(0.0, std::min(part, 1.0)) * 100);
+    auto playback_status = playback.current_status();
+#if 1
+//TODO: these names aren't resolved
+    ImGui::PushItemWidth(width);
+    ImGui::SetCursorPos({ location.x, location.y });
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 12);
+    if (ImGui::SliderInt("##seek bar", seek_pos, 0, 100, "", true))
+    {
+        //Seek was dragged
+        if (playback_status != RS2_PLAYBACK_STATUS_STOPPED) //Ignore seek when playback is stopped
+        {
+            auto duration_db = std::chrono::duration_cast<std::chrono::duration<double, std::nano>>(playback.get_duration());
+            auto single_percent = duration_db.count() / 100;
+            auto seek_time = std::chrono::duration<double, std::nano>((*seek_pos) * single_percent);
+            playback.seek(std::chrono::duration_cast<std::chrono::nanoseconds>(seek_time));
+        }
+    }
+    std::string time_elapsed = pretty_time(std::chrono::nanoseconds(progress));
+    ImGui::SetCursorPos({ location.x + width + 10, location.y });
+    ImGui::Text("%s", time_elapsed.c_str());
+    ImGui::PopStyleVar();
+    ImGui::PopItemWidth();
+#endif
+}
+
+std::string pretty_time(std::chrono::nanoseconds duration)
+{
+    using namespace std::chrono;
+    auto hhh = duration_cast<hours>(duration);
+    duration -= hhh;
+    auto mm = duration_cast<minutes>(duration);
+    duration -= mm;
+    auto ss = duration_cast<seconds>(duration);
+    duration -= ss;
+    auto ms = duration_cast<milliseconds>(duration);
+
+    std::ostringstream stream;
+    stream << std::setfill('0') << std::setw(hhh.count() >= 10 ? 2 : 1) << hhh.count() << ':' <<
+        std::setfill('0') << std::setw(2) << mm.count() << ':' <<
+        std::setfill('0') << std::setw(2) << ss.count();
+    return stream.str();
+}
