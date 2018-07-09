@@ -260,8 +260,11 @@ HERE: to include post-processing
 	if (!opt.compare("p")) {	// play recorded file
 		int64_t playback_total_duration = playback.get_duration().count();
 		std::string total_time = pretty_time(std::chrono::nanoseconds(playback_total_duration));
-
+#if (ARCH == arm)
 		printf ("total_time=%lldns, equal to %s\n",playback_total_duration,total_time.c_str());
+#else
+		printf ("total_time=%ldns, equal to %s\n",playback_total_duration,total_time.c_str());
+#endif
 	    window app(1280, 960, "CPP Multi-Camera Example");
 		while (app && (end_sec - begin_sec < playback_total_duration/1000000000)) {
 			auto playback_status = playback.current_status();

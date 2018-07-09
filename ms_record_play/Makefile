@@ -1,11 +1,12 @@
 # Makefile for ms-record-play build
+ARCH=arm
 LIBREALSENSE_TREE := $(HOME)/Develop/librealsense
 LIBREALSENSE_INCLUDES := $(LIBREALSENSE_TREE)/include
 LIBREALSENSE_EXAMPLES := $(LIBREALSENSE_TREE)/examples
 LIBREALSENSE_3PARTY := $(LIBREALSENSE_TREE)/build/examples/record-playback/CMakeFiles/rs-record-playback.dir/__/__/third-party
 
 MCFLAGS := -I $(LIBREALSENSE_EXAMPLES) -I $(LIBREALSENSE_EXAMPLES)/../third-party/imgui
-MCFLAGS += -std=c++11
+MCFLAGS += -std=c++11 -DARCH=$(ARCH)
 
 LDFLAGS := -L /usr/local/lib -L /usr/lib/arm-linux-gnueabihf/ -l realsense2
 LDFLAGS += -l GL -l GLU -l glfw
