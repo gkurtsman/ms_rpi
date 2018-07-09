@@ -36,8 +36,6 @@ const std::string platform_camera_name = "Platform Camera";
 // Helper function for dispaying time conveniently
 std::string pretty_time(std::chrono::nanoseconds duration);
 void draw_seek_bar(rs2::playback& playback, int* seek_pos, float2& location, float width);
-// Helper function for dispaying time conveniently
-std::string pretty_time(std::chrono::nanoseconds duration);
 
 	rs2::disparity_transform depth2disparity;
 	rs2::disparity_transform disparity2depth(false);
@@ -262,7 +260,8 @@ HERE: to include post-processing
 	if (!opt.compare("p")) {	// play recorded file
 		int64_t playback_total_duration = playback.get_duration().count();
 		std::string total_time = pretty_time(std::chrono::nanoseconds(playback_total_duration));
-		printf ("total_time=%ldns, equal to %s\n",playback_total_duration,total_time.c_str());
+
+		printf ("total_time=%lldns, equal to %s\n",playback_total_duration,total_time.c_str());
 	    window app(1280, 960, "CPP Multi-Camera Example");
 		while (app && (end_sec - begin_sec < playback_total_duration/1000000000)) {
 			auto playback_status = playback.current_status();

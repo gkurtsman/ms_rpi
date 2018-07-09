@@ -2,7 +2,7 @@
 LIBREALSENSE_TREE := $(HOME)/Develop/librealsense
 LIBREALSENSE_INCLUDES := $(LIBREALSENSE_TREE)/include
 LIBREALSENSE_EXAMPLES := $(LIBREALSENSE_TREE)/examples
-LIBREALSENSE_3PARTY := /home/bor/Develop/librealsense/build/examples/record-playback/CMakeFiles/rs-record-playback.dir/__/__/third-party
+LIBREALSENSE_3PARTY := $(LIBREALSENSE_TREE)/build/examples/record-playback/CMakeFiles/rs-record-playback.dir/__/__/third-party
 
 MCFLAGS := -I $(LIBREALSENSE_EXAMPLES) -I $(LIBREALSENSE_EXAMPLES)/../third-party/imgui
 MCFLAGS += -std=c++11
