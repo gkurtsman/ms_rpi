@@ -27,7 +27,7 @@
 #include <cmath>                    // std::ceil
 
 #define DEBUG_MSR
-#include <librealsense2/debug.h>
+#include "debug.h"
 #include "ms-record-play.h"
 
 const std::string no_camera_message = "No camera connected, please connect";
@@ -103,7 +103,8 @@ public:
         rs2::pipeline_profile profile = pipe.start(c);
         // Hold it internally
 
-        _devices.emplace(str, view_port{ {},{},{}, pipe, profile });
+		if (!opt.compare("p"))
+			_devices.emplace(str, view_port{ {},{},{}, pipe, profile });
 
 	}
 
@@ -148,6 +149,41 @@ public:
         return count;
     }
 
+	bool poll_one_frame()
+	{
+		std::lock_guard<std::mutex> lock(_mutex);
+		for (auto&&view : _devices) {
+//			if (view.second.pipe.poll_for_frames(&frames)) {
+			/* TODO: bool return isn't right */
+				struct timeval tv;
+				int tret = gettimeofday(&tv, NULL);
+				suseconds_t begin_usec = tv.tv_sec * 1000000 + tv.tv_usec;
+				frames = view.second.pipe.wait_for_frames(FRAME_TIMEOUT + 5);
+				tret = gettimeofday(&tv, NULL);
+				if ((((tv.tv_sec * 1000000 + tv.tv_usec) - begin_usec) < 1000) && frame_count)
+					return false;
+				frame_count++;
+				// TODO: postprocessing ??:
+//				frames = align_to.process(frames);
+				rs2::frame depth = frames.get_depth_frame();
+				/* determinating width and height for information aim */
+				if (show) {
+					rs2_intrinsics intr =
+						depth.get_profile().as<rs2::video_stream_profile>().get_intrinsics();
+					printf ("picture widts = %d, height = %d, rate = %d\n",
+						intr.width, intr.height, FRAME_RATE);
+					show = false;
+				}
+				for (int i = 0; i < frames.size(); i++) {
+					rs2::frame new_frame = frames[i];
+					int stream_id = new_frame.get_profile().unique_id();
+					view.second.frames_per_stream[stream_id] = view.second.colorize_frame(new_frame);
+				}
+				return true;
+		}
+	}
+
+
     void poll_frames()
     {
         std::lock_guard<std::mutex> lock(_mutex);
@@ -185,6 +221,7 @@ public:
 			}
 		}
 	}
+
 	void render_textures(int cols, int rows, float view_width, float view_height)
     {
         std::lock_guard<std::mutex> lock(_mutex);
@@ -215,7 +252,6 @@ private:
     std::mutex _mutex;
     std::map<std::string, view_port> _devices;
 };
-
 
 int main(int argc, char * argv[]) try
 {
@@ -266,9 +302,14 @@ HERE: to include post-processing
 		printf ("total_time=%ldns, equal to %s\n",playback_total_duration,total_time.c_str());
 #endif
 	    window app(1280, 960, "CPP Multi-Camera Example");
-		while (app && (end_sec - begin_sec < playback_total_duration/1000000000)) {
+		int frames_end = 1;
+		while (app && frames_end/* && (end_sec - begin_sec < playback_total_duration/1000000000)*/) {
 			auto playback_status = playback.current_status();
+#if 0
 	       	connected_devices.poll_frames();
+#else
+			frames_end = connected_devices.poll_one_frame();
+#endif
 			auto total_number_of_streams = connected_devices.stream_count();
 			if (total_number_of_streams == 0) {
 				draw_text(int(std::max(0.f, (app.width() / 2) - no_camera_message.length() * 3)),
