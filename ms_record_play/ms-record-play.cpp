@@ -340,11 +340,13 @@ void draw_seek_bar(rs2::playback& playback, int* seek_pos, float2& location, flo
             playback.seek(std::chrono::duration_cast<std::chrono::nanoseconds>(seek_time));
         }
     }
+#if 0
     std::string time_elapsed = pretty_time(std::chrono::nanoseconds(progress));
     ImGui::SetCursorPos({ location.x + width + 10, location.y });
     ImGui::Text("%s", time_elapsed.c_str());
     ImGui::PopStyleVar();
     ImGui::PopItemWidth();
+#endif
 #endif
 }
 
