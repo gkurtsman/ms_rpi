@@ -66,7 +66,7 @@ GPIOClass::GPIOClass()
 	this->gpionum = "40";	//GPIO4 is default
 }
 
-GPIOClass::GPIOClass(string gnum)
+GPIOClass::GPIOClass(std::string gnum)
 {
 	this->gpionum = gnum;  //Instatiate GPIOClass object for GPIO pin number "gnum"
 }
@@ -76,8 +76,8 @@ int GPIOClass::export_gpio()
 	std::string export_str = "/sys/class/gpio/export";
 	std::ofstream exportgpio(export_str.c_str()); /* Open "export" file. Convert C++ string to
 													C string. Required for all Linux pathnames */
-	if (exportgpio < 0){
-		cout << " OPERATION FAILED: Unable to export GPIO"<< this->gpionum <<" ."<< endl;
+	if (!exportgpio.is_open()){
+		printf (" OPERATION FAILED: Unable to export GPIO %s\n", export_str.c_str());
 		return -1;
 	}
 
@@ -88,10 +88,10 @@ int GPIOClass::export_gpio()
 
 int GPIOClass::unexport_gpio()
 {
-	string unexport_str = "/sys/class/gpio/unexport";
-	ofstream unexportgpio(unexport_str.c_str()); //Open unexport file
-	if (unexportgpio < 0){
-		cout << " OPERATION FAILED: Unable to unexport GPIO"<< this->gpionum <<" ."<< endl;
+	std::string unexport_str = "/sys/class/gpio/unexport";
+	std::ofstream unexportgpio(unexport_str.c_str()); //Open unexport file
+	if (!unexportgpio.is_open()){
+		printf(" OPERATION FAILED: Unable to unexport GPIO %s",unexport_str.c_str());
 		return -1;
 	}
 
@@ -100,13 +100,13 @@ int GPIOClass::unexport_gpio()
 	return 0;
 }
 
-int GPIOClass::setdir_gpio(string dir)
+int GPIOClass::setdir_gpio(std::string dir)
 {
 
-	string setdir_str ="/sys/class/gpio/gpio" + this->gpionum + "/direction";
-	ofstream setdirgpio(setdir_str.c_str()); // open direction file for gpio
-	if (setdirgpio < 0){
-		cout << " OPERATION FAILED: Unable to set direction of GPIO"<< this->gpionum <<" ."<< endl;
+	std::string setdir_str ="/sys/class/gpio/gpio" + this->gpionum + "/direction";
+	std::ofstream setdirgpio(setdir_str.c_str()); // open direction file for gpio
+	if (!setdirgpio.is_open()){
+		printf (" OPERATION FAILED: Unable to set direction of GPIO %s", setdir_str.c_str());
 		return -1;
 	}
 
@@ -115,13 +115,13 @@ int GPIOClass::setdir_gpio(string dir)
 	return 0;
 }
 
-int GPIOClass::setval_gpio(string val)
+int GPIOClass::setval_gpio(std::string val)
 {
 
-	string setval_str = "/sys/class/gpio/gpio" + this->gpionum + "/value";
-	ofstream setvalgpio(setval_str.c_str()); // open value file for gpio
-	if (setvalgpio < 0){
-		cout << " OPERATION FAILED: Unable to set the value of GPIO"<< this->gpionum <<" ."<< endl;
+	std::string setval_str = "/sys/class/gpio/gpio" + this->gpionum + "/value";
+	std::ofstream setvalgpio(setval_str.c_str()); // open value file for gpio
+	if (!setvalgpio.is_open()){
+		printf (" OPERATION FAILED: Unable to set the value of GPIO %s",setval_str.c_str());
 		return -1;
 	}
 
@@ -130,12 +130,12 @@ int GPIOClass::setval_gpio(string val)
 		return 0;
 }
 
-int GPIOClass::getval_gpio(string& val){
+int GPIOClass::getval_gpio(std::string& val){
 
-	string getval_str = "/sys/class/gpio/gpio" + this->gpionum + "/value";
-	ifstream getvalgpio(getval_str.c_str());// open value file for gpio
-	if (getvalgpio < 0){
-		cout << " OPERATION FAILED: Unable to get value of GPIO"<< this->gpionum <<" ."<< endl;
+	std::string getval_str = "/sys/class/gpio/gpio" + this->gpionum + "/value";
+	std::ifstream getvalgpio(getval_str.c_str());// open value file for gpio
+	if (getvalgpio.is_open() < 0){
+		printf (" OPERATION FAILED: Unable to get value of GPIO %s",getval_str.c_str());
 		return -1;
 	}
 
@@ -150,7 +150,7 @@ int GPIOClass::getval_gpio(string& val){
 	return 0;
 }
 
-string GPIOClass::get_gpionum(){
+std::string GPIOClass::get_gpionum(){
 
 	return this->gpionum;
 
@@ -457,8 +457,8 @@ HERE: to include post-processing
 		stop_button->export_gpio();
 		run_led->export_gpio();
 
-		stop_button->setdir("in");
-		run_led->setdir("out");
+		stop_button->setdir_gpio("in");
+		run_led->setdir_gpio("out");
 		run_led->setval_gpio("1");
 
 		while(1) {
