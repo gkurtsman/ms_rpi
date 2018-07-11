@@ -160,8 +160,8 @@ public:
 				suseconds_t begin_usec = tv.tv_sec * 1000000 + tv.tv_usec;
 				frames = view.second.pipe.wait_for_frames(FRAME_TIMEOUT + 5);
 				tret = gettimeofday(&tv, NULL);
-				if ((((tv.tv_sec * 1000000 + tv.tv_usec) - begin_usec) < 1000) && frame_count)
-					return false;
+//				if ((((tv.tv_sec * 1000000 + tv.tv_usec) - begin_usec) < 1000) && frame_count)
+//					return false;
 				frame_count++;
 				// TODO: postprocessing ??:
 //				frames = align_to.process(frames);
@@ -302,13 +302,15 @@ HERE: to include post-processing
 		printf ("total_time=%ldns, equal to %s\n",playback_total_duration,total_time.c_str());
 #endif
 	    window app(1280, 960, "CPP Multi-Camera Example");
-		int frames_end = 1;
-		while (app && frames_end/* && (end_sec - begin_sec < playback_total_duration/1000000000)*/) {
+		while (app) {
 			auto playback_status = playback.current_status();
+			int64_t progress_duration = playback.get_position();
+			if (progress_duration >= playback_total_duration)
+				break;
 #if 0
 	       	connected_devices.poll_frames();
 #else
-			frames_end = connected_devices.poll_one_frame();
+			connected_devices.poll_one_frame();
 #endif
 			auto total_number_of_streams = connected_devices.stream_count();
 			if (total_number_of_streams == 0) {
@@ -329,6 +331,7 @@ HERE: to include post-processing
 			end_sec = tv.tv_sec;
 		}
 		printf ("frame count = %ld\n",connected_devices.frame_count);
+		connected_devices.pipe.stop();
 	} else {
 		printf ("to stop, print symbol 's' and <enter>\n");
 		while (/* (end_sec - begin_sec) < (REC_DURATION + 1)*/ 1) {
@@ -381,13 +384,11 @@ void draw_seek_bar(rs2::playback& playback, int* seek_pos, float2& location, flo
             playback.seek(std::chrono::duration_cast<std::chrono::nanoseconds>(seek_time));
         }
     }
-#if 0
     std::string time_elapsed = pretty_time(std::chrono::nanoseconds(progress));
     ImGui::SetCursorPos({ location.x + width + 10, location.y });
     ImGui::Text("%s", time_elapsed.c_str());
     ImGui::PopStyleVar();
     ImGui::PopItemWidth();
-#endif
 #endif
 }
 

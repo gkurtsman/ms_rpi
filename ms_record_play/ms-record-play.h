@@ -1,6 +1,6 @@
 #ifndef __MS_RECORD_PLAY_H__
 #define __MS_RECORD_PLAY_H__
-#if 0
+#if 1
 #define DEPTH_RES_WIDTH		640
 #define DEPTH_RES_HEIGTH	480
 
@@ -15,9 +15,9 @@
 #define COLOR_RES_WIDTH		424
 #define COLOR_RES_HEIGTH	240
 
-#define FRAME_RATE	6
+#define FRAME_RATE	15
 #endif
 
-#define FRAME_TIMEOUT 150 // ms
+#define FRAME_TIMEOUT 10000 // ms
 
 #endif
