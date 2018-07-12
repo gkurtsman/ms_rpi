@@ -365,25 +365,27 @@ HERE: to include post-processing
 	std::string pname (argv[0]);
     device_container connected_devices;
 
-	if (argc < 2) {
-		usage (pname);
-		return EXIT_FAILURE;
-	}
-
 	std::string opt;
-	opt += (char)getopt(argc, argv, "r::p::");
-	std::string filename = argv[1];
+	std::string filename;
 
-	if ((opt.compare("r")) && (opt.compare("p")))
-		usage(pname);
-	else { 
-		if (strlen((const char*)&optarg) != 0) {
-			dbg ("optarg=%s",optarg);
-			filename = optarg;
-		} else
-			filename = "a";
+	if (argc < 2) { 
+		opt = "r";
+		filename = "/media/bor/KINGSTON/a";
+	} else {
+		opt += (char)getopt(argc, argv, "r::p::");
+		filename = argv[1];
+
+		if ((opt.compare("r")) && (opt.compare("p"))) {
+			usage(pname);
+			return EXIT_SUCCESS;
+		} else { 
+			if (strlen((const char*)&optarg) != 0) {
+				dbg ("optarg=%s",optarg);
+				filename = optarg;
+			} else
+				filename = "a";
+		}
 	}
-
 	connected_devices.enable_device(opt, filename);
 
 	struct timeval tv;

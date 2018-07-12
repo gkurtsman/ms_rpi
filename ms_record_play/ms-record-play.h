@@ -22,7 +22,7 @@
 
 #if ARCH == 1
 #define RUN_LED			"13"
-#define STOP_BUTTON		"24"
+#define STOP_BUTTON		"22"
 
 #include <string>
 /* GPIO Class
