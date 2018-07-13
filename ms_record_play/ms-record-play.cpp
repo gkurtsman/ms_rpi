@@ -441,16 +441,13 @@ HERE: to include post-processing
 	} else {
 #if ARCH == 0
 		printf ("to stop print symbol 's' and <enter>\n");
-		struct timeval tvm;
-		int mret = gettimeofday(&tvm, NULL);
-		suseconds_t begin_usec = tvm.tv_sec * 1000000 + tvm.tv_usec;
+		std::string line;
 
 		while (1) {
 #if 0
 			ret = gettimeofday(&tv, NULL);
 			end_sec = tv.tv_sec;
 			struct pollfd pfd = { STDIN_FILENO, POLLIN, 0 };
-			std::string line;
 			ret = poll(&pfd, 1, 1);  // timeout of 1ms
 			if(ret == 1) {
 				std::getline(std::cin, line);
@@ -462,10 +459,6 @@ HERE: to include post-processing
 			if (line.c_str()[0] == 's')
 				break;
 			usleep(50000);
-			mret = gettimeofday(&tvm, NULL);
-			suseconds_t end_usec = tvm.tv_sec * 1000000 + tvm.tv_usec;
-			if (end_usec - begin_usec > MAX_RECORD_TIME)
-				break;
 #endif
 		
 		}
@@ -506,12 +499,14 @@ HERE: to include post-processing
 	}
 //	connected_devices.~device_container();
 	return EXIT_SUCCESS;
+#if ARCH==1
 button_exit:
 	stop_button->unexport_gpio();
 	run_led->unexport_gpio();
 	delete stop_button;
 	delete run_led;
 	return BUTTON_EXIT;
+#endif
 }
 catch (const rs2::error & e)
 {
