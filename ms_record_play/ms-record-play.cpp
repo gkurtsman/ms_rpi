@@ -184,15 +184,17 @@ public:
 		filename+=".bag";	/* TODO: to add durability of record to file_name */
 		// Create a shared pointer to a pipeline
 
-		// Start streaming with default configuration
-		pipe.start();
+		if (opt.compare("p")) {								// not "p"
+			// Start streaming with default configuration
+			pipe.start();
 
-		// Initialize a shared pointer to a device with the current device on the pipeline
-		rs2::device device = pipe.get_active_profile().get_device();
-        // Create a pipeline from the given device
-		pipe.stop();
-        rs2::config c;
-		if (!opt.compare("r")) {
+			// Initialize a shared pointer to a device with the current device on the pipeline
+			rs2::device device = pipe.get_active_profile().get_device();
+			// Create a pipeline from the given device
+			pipe.stop();
+		}
+		rs2::config c;
+		if (!opt.compare("r")) {							// is "r"
 			c.enable_stream(RS2_STREAM_DEPTH, -1, DEPTH_RES_WIDTH, DEPTH_RES_HEIGTH,
 				RS2_FORMAT_Z16, FRAME_RATE);
 			c.enable_stream(RS2_STREAM_COLOR, -1, COLOR_RES_WIDTH, COLOR_RES_HEIGTH,
@@ -200,13 +202,13 @@ public:
 			c.enable_record_to_file(filename);
 		} else
 			c.enable_device_from_file(filename);
-        // Start the pipeline with the configuration
+		// Start the pipeline with the configuration
         rs2::pipeline_profile profile = pipe.start(c);
-        // Hold it internally
+		// Hold it internally
 
-		if (!opt.compare("p"))
+		if (!opt.compare("p")) {							// not "p"
 			_devices.emplace(str, view_port{ {},{},{}, pipe, profile });
-
+		}
 	}
 
     void remove_devices(const rs2::event_information& info)
@@ -365,27 +367,25 @@ HERE: to include post-processing
 	std::string pname (argv[0]);
     device_container connected_devices;
 
-	std::string opt;
-	std::string filename;
-
-	if (argc < 2) { 
-		opt = "r";
-		filename = "/media/bor/KINGSTON/a";
-	} else {
-		opt += (char)getopt(argc, argv, "r::p::");
-		filename = argv[1];
-
-		if ((opt.compare("r")) && (opt.compare("p"))) {
-			usage(pname);
-			return EXIT_SUCCESS;
-		} else { 
-			if (strlen((const char*)&optarg) != 0) {
-				dbg ("optarg=%s",optarg);
-				filename = optarg;
-			} else
-				filename = "a";
-		}
+	if (argc < 2) {
+		usage (pname);
+		return EXIT_FAILURE;
 	}
+
+	std::string opt;
+	opt += (char)getopt(argc, argv, "r::p::");
+	std::string filename = argv[1];
+
+	if ((opt.compare("r")) && (opt.compare("p")))
+		usage(pname);
+	else {
+		if (strlen((const char*)&optarg) != 0) {
+			dbg ("optarg=%s",optarg);
+			filename = optarg;
+		} else
+			filename = "a";
+	}
+
 	connected_devices.enable_device(opt, filename);
 
 	struct timeval tv;
