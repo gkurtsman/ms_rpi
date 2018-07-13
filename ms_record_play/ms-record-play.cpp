@@ -476,6 +476,9 @@ HERE: to include post-processing
 		stop_button->setdir_gpio("in");
 		run_led->setdir_gpio("out");
 		run_led->setval_gpio("1");
+		struct timeval tv;
+		int ret = gettimeofday(&tv, NULL);
+		suseconds_t begin_usec = tv.tv_sec * 1000000 + tv.tv_usec;
 
 		while(1) {
 			usleep(500000);
@@ -483,6 +486,12 @@ HERE: to include post-processing
 			if (inputstate == "1") {
 				run_led->setval_gpio("0");
 				break;
+			struct timeval tv;
+			ret = gettimeofday(&tv, NULL);
+			suseconds_t end_usec = tv.tv_sec * 1000000 + tv.tv_usec;
+			if (end_usec - begin_usec > MAX_RECORD_TIME)
+				goto time_exit;
+			
 			}
 		}
 		stop_button->unexport_gpio();
@@ -493,6 +502,8 @@ HERE: to include post-processing
 	}
 //	connected_devices.~device_container();
 	return EXIT_SUCCESS;
+time_exit:
+	return TIME_EXIT;
 }
 catch (const rs2::error & e)
 {

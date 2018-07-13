@@ -24,6 +24,7 @@
 #define RUN_LED			"13"
 #define STOP_BUTTON		"22"
 #define MAX_RECORD_TIME	60000000	// sec
+#define TIME_EXIT		2
 
 #include <string>
 /* GPIO Class
