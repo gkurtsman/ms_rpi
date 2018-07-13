@@ -430,15 +430,18 @@ HERE: to include post-processing
 
 				connected_devices.render_textures(cols, rows, view_width, view_height);
 			}
-			ret = gettimeofday(&tv, NULL);
-			end_sec = tv.tv_sec;
 		}
 		printf ("frame count = %ld\n",connected_devices.frame_count);
 		connected_devices.pipe.stop();
 	} else {
 #if ARCH == 0
 		printf ("to stop print symbol 's' and <enter>\n");
+		struct timeval tvm;
+		int mret = gettimeofday(&tvm, NULL);
+		suseconds_t begin_usec = tvm.tv_sec * 1000000 + tvm.tv_usec;
+
 		while (1) {
+#if 0
 			ret = gettimeofday(&tv, NULL);
 			end_sec = tv.tv_sec;
 			struct pollfd pfd = { STDIN_FILENO, POLLIN, 0 };
@@ -449,6 +452,17 @@ HERE: to include post-processing
 				if (line.c_str()[0] == 's')
 				break;
 			}
+#else
+			std::getline(std::cin, line);
+			if (line.c_str()[0] == 's')
+				break;
+			usleep(50000);
+			mret = gettimeofday(&tvm, NULL);
+			suseconds_t end_usec = tvm.tv_sec * 1000000 + tvm.tv_usec;
+			if (end_usec - begin_usec > MAX_RECORD_TIME)
+				break;
+#endif
+		
 		}
 #else
 		printf ("to stop push button\n"); 
