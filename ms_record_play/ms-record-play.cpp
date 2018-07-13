@@ -366,6 +366,11 @@ HERE: to include post-processing
 
 	std::string pname (argv[0]);
     device_container connected_devices;
+#if ARCH == 1
+	std::string inputstate;
+	GPIOClass* run_led = new GPIOClass(RUN_LED);
+	GPIOClass* stop_button = new GPIOClass(STOP_BUTTON);
+#endif
 
 	if (argc < 2) {
 		usage (pname);
@@ -465,34 +470,33 @@ HERE: to include post-processing
 		
 		}
 #else
+#if 0
 		printf ("to stop push button\n"); 
-		std::string inputstate;
-		GPIOClass* run_led = new GPIOClass(RUN_LED);
-		GPIOClass* stop_button = new GPIOClass(STOP_BUTTON);
-
 		stop_button->export_gpio();
 		run_led->export_gpio();
 
 		stop_button->setdir_gpio("in");
 		run_led->setdir_gpio("out");
 		run_led->setval_gpio("1");
+#endif
 		struct timeval tv;
 		int ret = gettimeofday(&tv, NULL);
-		suseconds_t begin_usec = tv.tv_sec * 1000000 + tv.tv_usec;
+		time_t begin_sec = tv.tv_sec;
 
 		while(1) {
+#if 0
 			usleep(500000);
 			stop_button->getval_gpio(inputstate);
 			if (inputstate == "1") {
 				run_led->setval_gpio("0");
-				break;
+				goto button_exit;
+			}
+#endif
 			struct timeval tv;
 			ret = gettimeofday(&tv, NULL);
-			suseconds_t end_usec = tv.tv_sec * 1000000 + tv.tv_usec;
-			if (end_usec - begin_usec > MAX_RECORD_TIME)
-				goto time_exit;
-			
-			}
+			time_t end_sec = tv.tv_sec;
+			if (end_sec - begin_sec > MAX_RECORD_TIME)
+				break;
 		}
 		stop_button->unexport_gpio();
 		run_led->unexport_gpio();
@@ -502,8 +506,12 @@ HERE: to include post-processing
 	}
 //	connected_devices.~device_container();
 	return EXIT_SUCCESS;
-time_exit:
-	return TIME_EXIT;
+button_exit:
+	stop_button->unexport_gpio();
+	run_led->unexport_gpio();
+	delete stop_button;
+	delete run_led;
+	return BUTTON_EXIT;
 }
 catch (const rs2::error & e)
 {

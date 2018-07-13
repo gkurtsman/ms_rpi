@@ -23,8 +23,8 @@
 #if ARCH == 1
 #define RUN_LED			"13"
 #define STOP_BUTTON		"22"
-#define MAX_RECORD_TIME	60000000	// sec
-#define TIME_EXIT		2
+#define MAX_RECORD_TIME	60	// sec
+#define BUTTON_EXIT		2
 
 #include <string>
 /* GPIO Class

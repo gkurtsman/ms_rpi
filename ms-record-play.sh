@@ -2,5 +2,6 @@
 
 mount /dev/sda1 /mnt/bigflash
 FL=file-$(date +%Y%m%d_%H%M%S)
-while ms-record-play -r$FL; do FL=file-$(date +%Y%m%d_%H%M%S); done
+while date; do FL=file-$(date +%Y%m%d_%H%M%S); ms-record-play -r/mnt/bigflash/$FL; done
+umount /dev/sda1
 
