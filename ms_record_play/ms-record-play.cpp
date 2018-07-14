@@ -463,7 +463,6 @@ HERE: to include post-processing
 		
 		}
 #else
-#if 0
 		printf ("to stop push button\n"); 
 		stop_button->export_gpio();
 		run_led->export_gpio();
@@ -471,7 +470,6 @@ HERE: to include post-processing
 		stop_button->setdir_gpio("in");
 		run_led->setdir_gpio("out");
 		run_led->setval_gpio("1");
-#endif
 		struct timeval tv;
 		int ret = gettimeofday(&tv, NULL);
 		time_t begin_sec = tv.tv_sec;

@@ -1,0 +1,9 @@
+Unit]
+Description=record_play            
+
+[Service]
+Type=simple            
+ExecStart=/home/bor/Develop/ms/ms_rpi/ms_record_play/ms-record-play
+
+[Install]
+WantedBy=multi-user.target
