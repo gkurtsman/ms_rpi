@@ -1,0 +1,5 @@
+1. for RPI:
+	1.1. Watchdog;
+	1.2. sync depth and rgb for ms-record-play;
+	1.3. analyzing of ms-record-play return code for executing repeat;
+	1.4. reliability of autonomous mode;
