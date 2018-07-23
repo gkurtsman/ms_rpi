@@ -473,6 +473,19 @@ HERE: to include post-processing
 		struct timeval tv;
 		int ret = gettimeofday(&tv, NULL);
 		time_t begin_sec = tv.tv_sec;
+		time_t wdt_mark = tv.tv_sec;
+		int watchdog_fd = open("/dev/watchdog", O_WRONLY);
+
+		if (watchdog_fd == -1) {
+			cerr << "cannot open watchdog device" << "\n";
+			return EXIT_FAILURE;
+		}
+
+		int timeout = WDT_PERIOD;
+		if (ioctl(watchdog_fd, WDIOC_SETTIMEOUT, &timeout) < 0) {
+			cerr << "cannot set wdt period" << "\n";
+			return EXIT_FAILURE;
+		}
 
 		while(1) {
 #if 0
@@ -488,6 +501,11 @@ HERE: to include post-processing
 			time_t end_sec = tv.tv_sec;
 			if (end_sec - begin_sec > MAX_RECORD_TIME)
 				break;
+			if (end_sec - wdt_mark > WDT_PERIOD / 5) {
+				wtd_mark = end_sec;
+				if (write(watchdog_fd, "\0", 1) < 0)
+					cerr << "cannot ping WDT" << "\n";
+			}
 		}
 		stop_button->unexport_gpio();
 		run_led->unexport_gpio();
