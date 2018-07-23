@@ -17,6 +17,11 @@
 #include <fstream>
 #include <iomanip>
 #include <unistd.h>
+#include <sys/types.h>
+#include <sys/stat.h>
+#include <fcntl.h>
+#include <sys/ioctl.h>
+#include <linux/watchdog.h>
 #include <errno.h>
 
 #include <sys/time.h>
@@ -371,6 +376,7 @@ HERE: to include post-processing
 	GPIOClass* run_led = new GPIOClass(RUN_LED);
 	GPIOClass* stop_button = new GPIOClass(STOP_BUTTON);
 #endif
+	time_t wdt_mark;
 
 	if (argc < 2) {
 		usage (pname);
@@ -473,17 +479,17 @@ HERE: to include post-processing
 		struct timeval tv;
 		int ret = gettimeofday(&tv, NULL);
 		time_t begin_sec = tv.tv_sec;
-		time_t wdt_mark = tv.tv_sec;
+		wdt_mark = begin_sec;
 		int watchdog_fd = open("/dev/watchdog", O_WRONLY);
 
 		if (watchdog_fd == -1) {
-			cerr << "cannot open watchdog device" << "\n";
+			std::cerr << "cannot open watchdog device" << "\n";
 			return EXIT_FAILURE;
 		}
 
 		int timeout = WDT_PERIOD;
 		if (ioctl(watchdog_fd, WDIOC_SETTIMEOUT, &timeout) < 0) {
-			cerr << "cannot set wdt period" << "\n";
+			std::cerr << "cannot set wdt period" << "\n";
 			return EXIT_FAILURE;
 		}
 
@@ -502,9 +508,9 @@ HERE: to include post-processing
 			if (end_sec - begin_sec > MAX_RECORD_TIME)
 				break;
 			if (end_sec - wdt_mark > WDT_PERIOD / 5) {
-				wtd_mark = end_sec;
+				wdt_mark = end_sec;
 				if (write(watchdog_fd, "\0", 1) < 0)
-					cerr << "cannot ping WDT" << "\n";
+					std::cerr << "cannot ping WDT" << "\n";
 			}
 		}
 		stop_button->unexport_gpio();
