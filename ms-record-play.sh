@@ -2,4 +2,4 @@
 systemctl start watchdog
 while echo "$0" > /dev/null; do LAST=`cat /var/opt/order.txt`; ONE=1; LAST=$(($LAST+$ONE));
 FL=video_$LAST; ms-record-play -r/mnt/bigflash/$FL; echo "$LAST" > /var/opt/order.txt;
-sleep 6; done
+umount /mnt/bigflash/;mount /mnt/bigflash/; done
