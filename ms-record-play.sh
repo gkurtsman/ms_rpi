@@ -15,6 +15,7 @@ function fname_create
 {
 	LAST=(`cat /var/opt/order.txt`)
 	LAST=$(($LAST+$ONE))
+	echo "LAST="$LAST
 	echo "$LAST" > /var/opt/order.txt
 	FL=video_$LAST
 }
@@ -27,4 +28,4 @@ else
 	echo "$RB" > /var/opt/rb.txt
 fi
 fname_create
-while ms-record-play -r$BAG_DIR_NAME/$FL; do umount $BAG_DIR_NAME;mount $BAG_DIR_NAME; done
+while ms-record-play -r$BAG_DIR_NAME/$FL; do umount $BAG_DIR_NAME;mount $BAG_DIR_NAME; fname_create; done
