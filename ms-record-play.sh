@@ -18,7 +18,7 @@ function fname_create
 	echo "$LAST" > /var/opt/order.txt
 	FL=video_$LAST
 }
-if [ -a /var/opt/rb.txt ];
+if [ ! -e /var/opt/rb.txt ];
 then
 	echo "0" > /var/opt/rb.txt
 else
