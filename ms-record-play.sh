@@ -1,13 +1,14 @@
 #!/bin/bash
 ONE=1
-if [-z $1]
+if [ -z $1 ]
 then
 	BAG_DIR_NAME=/mnt/bigflash
-elif
+else
 	BAG_DIR_NAME = $1
 fi
 BASE_BAG_DIR=(`basename BAG_DIR_NAME`)
-if [(`mount | grep $BASE_BAG_DIR`)]; then
+mount | grep $BASE_BAG_DIR > /dev/null
+if [ $? != 0 ]; then
 	mount /dev/sdc1 /mnt/bigflash
 fi
 function fname_create
@@ -17,10 +18,10 @@ function fname_create
 	echo "$LAST" > /var/opt/order.txt
 	FL=video_$LAST
 }
-if [-a /var/opt/rb.txt];
+if [ -a /var/opt/rb.txt ];
 then
 	echo "0" > /var/opt/rb.txt
-elif
+else
 	RB=(`cat /var/opt/rb.txt`)
 	RB=$(($RB + $ONE))
 	echo "$RB" > /var/opt/rb.txt
