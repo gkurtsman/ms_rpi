@@ -1,9 +1,29 @@
 #!/bin/bash
-#systemctl start watchdog
-mount | grep bigflash
-if [ $? != 0 ]; then
-	mount /dev/sda1 /mnt/bigflash
+ONE=1
+if [-z $1]
+then
+	BAG_DIR_NAME=/mnt/bigflash
+elif
+	BAG_DIR_NAME = $1
 fi
-while echo "$0" > /dev/null; do LAST=`cat /var/opt/order.txt`; ONE=1; LAST=$(($LAST+$ONE));
-FL=video_$LAST; ms-record-play -r/mnt/bigflash/$FL; echo "$LAST" > /var/opt/order.txt;
-umount /mnt/bigflash/;mount /dev/sda1 /mnt/bigflash/; done
+BASE_BAG_DIR=(`basename BAG_DIR_NAME`)
+if [(`mount | grep $BASE_BAG_DIR`)]; then
+	mount /dev/sdc1 /mnt/bigflash
+fi
+function fname_create
+{
+	LAST=(`cat /var/opt/order.txt`)
+	LAST=$(($LAST+$ONE))
+	echo "$LAST" > /var/opt/order.txt
+	FL=video_$LAST
+}
+if [-a /var/opt/rb.txt];
+then
+	echo "0" > /var/opt/rb.txt
+elif
+	RB=(`cat /var/opt/rb.txt`)
+	RB=$(($RB + $ONE))
+	echo "$RB" > /var/opt/rb.txt
+fi
+fname_create
+while ms-record-play -r$BAG_DIR_NAME/$FL; do umount $BAG_DIR_NAME;mount $BAG_DIR_NAME; done
