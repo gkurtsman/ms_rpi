@@ -1,0 +1,27 @@
+#!/bin/bash
+ONE=1
+if [ -z $1 ]
+then
+	BAG_DIR_NAME=/mnt/bigflash
+else
+	BAG_DIR_NAME = $1
+fi
+BASE_BAG_DIR=(`basename BAG_DIR_NAME`)
+function fname_create
+{
+	LAST=(`cat /var/opt/order.txt`)
+	LAST=$(($LAST+$ONE))
+	echo "LAST="$LAST
+	echo "$LAST" > /var/opt/order.txt
+	FL=video_$LAST
+}
+if [ ! -e /var/opt/rb.txt ];
+then
+	echo "0" > /var/opt/rb.txt
+else
+	RB=(`cat /var/opt/rb.txt`)
+	RB=$(($RB + $ONE))
+	echo "$RB" > /var/opt/rb.txt
+fi
+fname_create
+while ms-record-play -r$BAG_DIR_NAME/$FL; do fname_create; done
