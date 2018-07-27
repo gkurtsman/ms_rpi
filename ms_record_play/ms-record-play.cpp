@@ -421,11 +421,7 @@ HERE: to include post-processing
 			int64_t progress_duration = playback.get_position();
 			if (progress_duration >= playback_total_duration)
 				break;
-#if 0
-	       	connected_devices.poll_frames();
-#else
 			connected_devices.poll_one_frame();
-#endif
 			auto total_number_of_streams = connected_devices.stream_count();
 			if (total_number_of_streams == 0) {
 				draw_text(int(std::max(0.f, (app.width() / 2) - no_camera_message.length() * 3)),
@@ -445,28 +441,29 @@ HERE: to include post-processing
 		printf ("frame count = %ld\n",connected_devices.frame_count);
 		connected_devices.pipe.stop();
 	} else {
+		struct timeval tv;
+		int ret = gettimeofday(&tv, NULL);
+		time_t begin_sec = tv.tv_sec;
 #if ARCH == 0
+#if 1
 		printf ("to stop print symbol 's' and <enter>\n");
 		std::string line;
+#endif
 
 		while (1) {
 #if 0
-			ret = gettimeofday(&tv, NULL);
-			end_sec = tv.tv_sec;
-			struct pollfd pfd = { STDIN_FILENO, POLLIN, 0 };
-			ret = poll(&pfd, 1, 1);  // timeout of 1ms
-			if(ret == 1) {
-				std::getline(std::cin, line);
-				if (line.c_str()[0] == 's')
-				break;
-			}
-#else
 			std::getline(std::cin, line);
 			if (line.c_str()[0] == 's')
 				break;
 			usleep(50000);
+#else
+			struct timeval tv;
+			ret = gettimeofday(&tv, NULL);
+			time_t end_sec = tv.tv_sec;
+			if (end_sec - begin_sec > MAX_RECORD_TIME)
+				break;
+			usleep(50000);
 #endif
-		
 		}
 #else
 		printf ("to stop push button\n"); 
@@ -476,9 +473,6 @@ HERE: to include post-processing
 		stop_button->setdir_gpio("in");
 		run_led->setdir_gpio("out");
 		run_led->setval_gpio("1");
-		struct timeval tv;
-		int ret = gettimeofday(&tv, NULL);
-		time_t begin_sec = tv.tv_sec;
 		wdt_mark = begin_sec;
 		int watchdog_fd = open("/dev/watchdog", O_WRONLY);
 

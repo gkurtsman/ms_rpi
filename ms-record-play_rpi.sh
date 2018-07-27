@@ -28,4 +28,19 @@ else
 	echo "$RB" > /var/opt/rb.txt
 fi
 fname_create
-while ms-record-play -r$BAG_DIR_NAME/$FL; do umount $BAG_DIR_NAME;mount /dev/sda1 $BAG_DIR_NAME; fname_create; done
+#while ms-record-play -r$BAG_DIR_NAME/$FL; do
+while echo "test_start"; do
+umount $BAG_DIR_NAME;
+while ms_ping_wdt; do
+vcgencmd meawure_temp > /tmp/temperature.txt
+TMPR=$(`cat /tmp/temperature.txt`)
+TMPR=$(echo "$TMPR" | cut -f 1 -d "'")
+TMPR=$(echo "$TMPR" | cut -f 2 -d "=")
+echo "TMPR="$TMPR
+LIM_TMPR=40
+if [ $TMPR \< LIM_TMPR ]; then
+break;
+fi
+
+mount /dev/sda1 $BAG_DIR_NAME; fname_create;
+done

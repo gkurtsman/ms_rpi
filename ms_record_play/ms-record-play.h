@@ -19,11 +19,11 @@
 #endif
 
 #define FRAME_TIMEOUT 10000 // ms
+#define MAX_RECORD_TIME	60	// sec
 
 #if ARCH == 1
 #define RUN_LED			"13"
 #define STOP_BUTTON		"22"
-#define MAX_RECORD_TIME	60	// sec
 #define WDT_PERIOD		15	// sec, maximal period of BCM2835 WDT device
 #define BUTTON_EXIT		2
 
