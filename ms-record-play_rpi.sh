@@ -33,19 +33,16 @@ echo "0" > /sys/class/gpio/gpio27/value
 while ms-record-play -r$BAG_DIR_NAME/$FL; do
 umount $BAG_DIR_NAME;
 
-while ms_ping_wdt; do
 vcgencmd measure_temp > /tmp/temperature.txt;
 TMPR=(`cat /tmp/temperature.txt`)
 TMPR=$(echo "$TMPR" | cut -f 1 -d "'")
 TMPR=$(echo "$TMPR" | cut -f 2 -d "=")
-LIM_TMPR=40
+LIM_TMPR=90
 if [ $TMPR \< $LIM_TMPR ]; then
-break;
+echo "temp is low" $TMPR $LIM_TMPR
 fi
+echo "temp is high"
 echo "1" > /sys/class/gpio/gpio27/value
-ms_ping_wdt
-done
-echo "0" > /sys/class/gpio/gpio27/value
 
 mount /dev/sda1 $BAG_DIR_NAME; fname_create;
 done

@@ -23,6 +23,7 @@
 
 int main(int argc, char * argv[])
 {
+	dbg ("%s",__func__);
 	int watchdog_fd = open("/dev/watchdog", O_WRONLY);
 
 	if (watchdog_fd == -1) {
