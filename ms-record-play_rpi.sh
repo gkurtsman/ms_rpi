@@ -15,7 +15,6 @@ function fname_create
 {
 	LAST=(`cat /var/opt/order.txt`)
 	LAST=$(($LAST+$ONE))
-	echo "LAST="$LAST
 	echo "$LAST" > /var/opt/order.txt
 	FL=video_$LAST
 }
@@ -44,6 +43,7 @@ if [ $TMPR \< $LIM_TMPR ]; then
 break;
 fi
 echo "1" > /sys/class/gpio/gpio27/value
+ms_ping_wdt
 done
 echo "0" > /sys/class/gpio/gpio27/value
 

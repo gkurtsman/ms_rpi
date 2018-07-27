@@ -15,7 +15,9 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
+#define DEBUG_MSR
 #include "debug.h"
 #include "ms-record-play.h"
 
@@ -32,5 +34,6 @@ int main(int argc, char * argv[])
 		printf ("%s: cannot ping WDT\n", __FILE__);
 		return EXIT_FAILURE;
 	}
+	dbg ("%s","ping");
 	return EXIT_SUCCESS;
 }
