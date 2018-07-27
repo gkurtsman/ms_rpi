@@ -40,9 +40,10 @@ TMPR=$(echo "$TMPR" | cut -f 2 -d "=")
 LIM_TMPR=90
 if [ $TMPR \< $LIM_TMPR ]; then
 echo "temp is low" $TMPR $LIM_TMPR
-fi
+else
 echo "temp is high"
 echo "1" > /sys/class/gpio/gpio27/value
+fi
 
 mount /dev/sda1 $BAG_DIR_NAME; fname_create;
 done
