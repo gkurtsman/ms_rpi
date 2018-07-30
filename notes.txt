@@ -6,6 +6,7 @@
 	1.5. to install /home/bor/ms/ms_rpi package, to 'make', to 'sudo cp ms-record-play /usr/local/bin'
 	1.6. to make dir /mnt/bigflash
 	1.7. to execute realsense-viewer program
+	1.8. to change 'dtparam=watchdog=on' in file /boot/config
 	1.8. to edit crontab for /home/bor/Develop/ms/ms_rpi/ms-record-play_rpi.sh start with sudo
 
 2. vcgencmd meawure_temp

@@ -27,23 +27,25 @@ else
 	echo "$RB" > /var/opt/rb.txt
 fi
 fname_create
-echo "27" > /sys/class/gpio/export
-echo "out" > /sys/class/gpio/gpio27/direction
-echo "0" > /sys/class/gpio/gpio27/value
+# echo "27" > /sys/class/gpio/export
+# echo "out" > /sys/class/gpio/gpio27/direction
+# echo "0" > /sys/class/gpio/gpio27/value
 while ms-record-play -r$BAG_DIR_NAME/$FL; do
-umount $BAG_DIR_NAME;
+#umount $BAG_DIR_NAME;
 
-vcgencmd measure_temp > /tmp/temperature.txt;
-TMPR=(`cat /tmp/temperature.txt`)
-TMPR=$(echo "$TMPR" | cut -f 1 -d "'")
-TMPR=$(echo "$TMPR" | cut -f 2 -d "=")
-LIM_TMPR=90
-if [ $TMPR \< $LIM_TMPR ]; then
-echo "temp is low" $TMPR $LIM_TMPR
-else
-echo "temp is high"
-echo "1" > /sys/class/gpio/gpio27/value
-fi
+# vcgencmd measure_temp > /tmp/temperature.txt;
+# TMPR=(`cat /tmp/temperature.txt`)
+# TMPR=$(echo "$TMPR" | cut -f 1 -d "'")
+# TMPR=$(echo "$TMPR" | cut -f 2 -d "=")
+# LIM_TMPR=90
+# if [ $TMPR \< $LIM_TMPR ]; then
+# echo "temp is low" $TMPR $LIM_TMPR
+# else
+# echo "temp is high"
+# echo "1" > /sys/class/gpio/gpio27/value
+# fi
 
-mount /dev/sda1 $BAG_DIR_NAME; fname_create;
+#mount /dev/sda1 $BAG_DIR_NAME;
+sleep 12
+fname_create;
 done
