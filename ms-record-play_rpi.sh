@@ -8,12 +8,15 @@ else
 	BAG_DIR_NAME = $1
 fi
 BASE_BAG_DIR=(`basename $BAG_DIR_NAME`)
-mount | grep $BASE_BAG_DIR > /dev/null
+mount | grep $BASE_BAG_DIR 2>> /home/bor/Desktop/null
 if [ $? != 0 ]; then
-	mount /dev/sda1 $BAG_DIR_NAME
+	mount /dev/sda1 $BAG_DIR_NAME 2>> /home/bor/Desktop/null
 	if [ $? != 0 ]; then
-		echo "mounting failed"
-		systemctl reboot
+		mount /dev/sda1 $BAG_DIR_NAME 2>> /home/bor/Desktop/null
+		if [ $? != 0 ]; then
+			echo "cannot mount $BAG_DIR_NAME" >> /home/bor/Desktop/null
+			exit
+		fi
 	fi
 fi
 function fname_create
@@ -44,9 +47,9 @@ TMPR=$(echo "$TMPR" | cut -f 1 -d "'")
 TMPR=$(echo "$TMPR" | cut -f 2 -d "=")
 LIM_TMPR=90
 if [ $TMPR \< $LIM_TMPR ]; then
-echo "temp is low" $TMPR $LIM_TMPR
+echo "temp is low" $TMPR $LIM_TMPR >> /home/bor/Desktop/null
 else
-echo "temp is high"
+echo "temp is high" >> /home/bor/Desktop/null
 #echo "1" > /sys/class/gpio/gpio27/value
 fi
 
