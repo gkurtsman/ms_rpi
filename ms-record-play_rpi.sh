@@ -54,3 +54,4 @@ fi
 sleep 12
 fname_create;
 done
+umount $BAG_DIR_NAME
