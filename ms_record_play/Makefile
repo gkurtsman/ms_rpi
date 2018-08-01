@@ -15,9 +15,8 @@ LDFLAGS += $(LIBREALSENSE_3PARTY)/imgui/imgui_draw.cpp.o $(LIBREALSENSE_3PARTY)/
 
 all: ms-recofd-play
 
-ms-recofd-play: ms-record-play.cpp ms-record-play.h ms_ping_wdt.c
+ms-recofd-play: ms-record-play.cpp ms-record-play.h
 		g++ $(MCFLAGS) ms-record-play.cpp -o ms-record-play $(LDFLAGS)
-		gcc ms_ping_wdt.c -o ms_ping_wdt
 
 clean:
 	rm -f ms-record-play *.ini

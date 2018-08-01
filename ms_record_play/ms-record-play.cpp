@@ -506,8 +506,10 @@ HERE: to include post-processing
 		run_led->unexport_gpio();
 		delete stop_button;
 		delete run_led;
+		/* watchtog stopping:
 		if (write(watchdog_fd, "V", 1) < 0)
 			std::cerr << "cannot stop WDT" << "\n";
+		*/
 		close(watchdog_fd);
 #endif
 	}
