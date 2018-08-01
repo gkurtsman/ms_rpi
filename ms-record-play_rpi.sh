@@ -47,6 +47,6 @@ echo "temp is high"
 fi
 
 #mount /dev/sda1 $BAG_DIR_NAME;
-sleep 10
+sleep 12
 fname_create;
 done

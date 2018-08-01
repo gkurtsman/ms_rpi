@@ -445,25 +445,18 @@ HERE: to include post-processing
 		int ret = gettimeofday(&tv, NULL);
 		time_t begin_sec = tv.tv_sec;
 #if ARCH == 0
-#if 1
 		printf ("to stop print symbol 's' and <enter>\n");
 		std::string line;
-#endif
 
 		while (1) {
-#if 0
-			std::getline(std::cin, line);
-			if (line.c_str()[0] == 's')
-				break;
-			usleep(50000);
-#else
 			struct timeval tv;
 			ret = gettimeofday(&tv, NULL);
 			time_t end_sec = tv.tv_sec;
-			if (end_sec - begin_sec > MAX_RECORD_TIME)
+			if (end_sec - begin_sec > MAX_RECORD_TIME) {
+				connected_devices.pipe.stop();
 				break;
+			}
 			usleep(50000);
-#endif
 		}
 #else
 		printf ("to stop push button\n"); 
@@ -499,18 +492,22 @@ HERE: to include post-processing
 			struct timeval tv;
 			ret = gettimeofday(&tv, NULL);
 			time_t end_sec = tv.tv_sec;
-			if (end_sec - begin_sec > MAX_RECORD_TIME)
+			if (end_sec - begin_sec > MAX_RECORD_TIME) {
 				break;
+			}
 			if (end_sec - wdt_mark > WDT_PERIOD / 5) {
 				wdt_mark = end_sec;
 				if (write(watchdog_fd, "\0", 1) < 0)
 					std::cerr << "cannot ping WDT" << "\n";
 			}
 		}
+		connected_devices.pipe.stop();
 		stop_button->unexport_gpio();
 		run_led->unexport_gpio();
 		delete stop_button;
 		delete run_led;
+		write(watchdog_fd, "V", 1);
+		close(watchdog_fd);
 #endif
 	}
 //	connected_devices.~device_container();
