@@ -3,13 +3,11 @@ ONE=1
 if [ -z $1 ]
 then
 	BAG_DIR_NAME=/mnt/bigflash
-	echo "BAG_DIR_NAME="$BAG_DIR_NAME
 else
 	echo "Parm 1="$1
 	BAG_DIR_NAME = $1
 fi
 BASE_BAG_DIR=(`basename $BAG_DIR_NAME`)
-echo "BASE_BAG_DIR="$BASE_BAG_DIR
 mount | grep $BASE_BAG_DIR > /dev/null
 if [ $? != 0 ]; then
 	mount /dev/sda1 /mnt/bigflash
@@ -49,6 +47,6 @@ echo "temp is high"
 fi
 
 #mount /dev/sda1 $BAG_DIR_NAME;
-sleep 12
+sleep 10
 fname_create;
 done
