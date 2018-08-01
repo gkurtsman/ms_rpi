@@ -501,7 +501,7 @@ HERE: to include post-processing
 					std::cerr << "cannot ping WDT" << "\n";
 			}
 		}
-		connected_devices.pipe.stop();
+//		connected_devices.pipe.stop();
 		stop_button->unexport_gpio();
 		run_led->unexport_gpio();
 		delete stop_button;
