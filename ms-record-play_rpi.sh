@@ -3,10 +3,13 @@ ONE=1
 if [ -z $1 ]
 then
 	BAG_DIR_NAME=/mnt/bigflash
+	echo "BAG_DIR_NAME="$BAG_DIR_NAME
 else
+	echo "Parm 1="$1
 	BAG_DIR_NAME = $1
 fi
-BASE_BAG_DIR=(`basename BAG_DIR_NAME`)
+BASE_BAG_DIR=(`basename $BAG_DIR_NAME`)
+echo "BASE_BAG_DIR="$BASE_BAG_DIR
 mount | grep $BASE_BAG_DIR > /dev/null
 if [ $? != 0 ]; then
 	mount /dev/sda1 /mnt/bigflash
@@ -27,23 +30,23 @@ else
 	echo "$RB" > /var/opt/rb.txt
 fi
 fname_create
-# echo "27" > /sys/class/gpio/export
-# echo "out" > /sys/class/gpio/gpio27/direction
-# echo "0" > /sys/class/gpio/gpio27/value
+#echo "27" > /sys/class/gpio/export
+#echo "out" > /sys/class/gpio/gpio27/direction
+#echo "0" > /sys/class/gpio/gpio27/value
 while ms-record-play -r$BAG_DIR_NAME/$FL; do
 #umount $BAG_DIR_NAME;
 
-# vcgencmd measure_temp > /tmp/temperature.txt;
-# TMPR=(`cat /tmp/temperature.txt`)
-# TMPR=$(echo "$TMPR" | cut -f 1 -d "'")
-# TMPR=$(echo "$TMPR" | cut -f 2 -d "=")
-# LIM_TMPR=90
-# if [ $TMPR \< $LIM_TMPR ]; then
-# echo "temp is low" $TMPR $LIM_TMPR
-# else
-# echo "temp is high"
-# echo "1" > /sys/class/gpio/gpio27/value
-# fi
+vcgencmd measure_temp > /tmp/temperature.txt;
+TMPR=(`cat /tmp/temperature.txt`)
+TMPR=$(echo "$TMPR" | cut -f 1 -d "'")
+TMPR=$(echo "$TMPR" | cut -f 2 -d "=")
+LIM_TMPR=90
+if [ $TMPR \< $LIM_TMPR ]; then
+echo "temp is low" $TMPR $LIM_TMPR
+else
+echo "temp is high"
+#echo "1" > /sys/class/gpio/gpio27/value
+fi
 
 #mount /dev/sda1 $BAG_DIR_NAME;
 sleep 12
