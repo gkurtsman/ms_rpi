@@ -32,15 +32,18 @@ function disk_space
 {
 	US1=`df /dev/sda1 | sed '/Filesystem/d' | awk {'print $5'} | cut -d% -f1`
 	LIM1=87
+	echo "LIM1="$LIM1 "US1="$US1
 	if [ $US1 \> $LIM1 ]; then
-		return 1;
+		echo "return 1"
+		exit;
 	fi
-	return 0;
 }
 
-disk_space
-if [ $? ] ; then
-	exit 1;
+disk_space;
+#if [ $? ] ; then
+#	exit 1;
+#fi
+echo "yy"
 if [ ! -e /var/opt/rb.txt ];
 then
 	echo "0" > /var/opt/rb.txt
@@ -71,7 +74,7 @@ fi
 #mount /dev/sda1 $BAG_DIR_NAME;
 sleep 12
 fname_create;
-disk_space
+disk_space;
 if [ $? ] ; then
 	echo "disk overloaded" > $LOG_F
 	break;
