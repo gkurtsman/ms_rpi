@@ -10,8 +10,10 @@ fi
 BASE_BAG_DIR=(`basename $BAG_DIR_NAME`)
 mount | grep $BASE_BAG_DIR 2>> /home/bor/Desktop/ms-record-play.log.txt
 if [ $? != 0 ]; then
+	sleep 1
 	mount /dev/sda1 $BAG_DIR_NAME 2>> /home/bor/Desktop/ms-record-play.log.txt
 	if [ $? != 0 ]; then
+		sleep 1
 		mount /dev/sda1 $BAG_DIR_NAME 2>> /home/bor/Desktop/ms-record-play.log.txt
 		if [ $? != 0 ]; then
 			echo "cannot mount $BAG_DIR_NAME" >> /home/bor/Desktop/ms-record-play.log.txt
