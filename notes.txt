@@ -9,6 +9,7 @@
 	1.8. to change 'dtparam=watchdog=on' in file /boot/config
 	1.9. to create /var/opt/order.txt file with '100' text
 	1.10. to edit crontab for '@reboot sudo /home/bor/Develop/ms/ms_rpi/ms-record-play_rpi.sh' start with sudo
+	1.11. to make ext2 fs on USB disk.
 
 Select an editor.  To change later, run 'select-editor'
 
