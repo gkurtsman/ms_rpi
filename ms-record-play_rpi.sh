@@ -35,9 +35,9 @@ else
 	echo "$RB" > /var/opt/rb.txt
 fi
 fname_create
-#echo "27" > /sys/class/gpio/export
-#echo "out" > /sys/class/gpio/gpio27/direction
-#echo "0" > /sys/class/gpio/gpio27/value
+echo "27" > /sys/class/gpio/export
+echo "out" > /sys/class/gpio/gpio27/direction
+echo "0" > /sys/class/gpio/gpio27/value
 while ms-record-play -r$BAG_DIR_NAME/$FL; do
 #umount $BAG_DIR_NAME;
 
@@ -50,7 +50,7 @@ if [ $TMPR \< $LIM_TMPR ]; then
 echo "temp is low" $TMPR $LIM_TMPR >> /home/bor/Desktop/ms-record-play.log.txt
 else
 echo "temp is high" >> /home/bor/Desktop/ms-record-play.log.txt
-#echo "1" > /sys/class/gpio/gpio27/value
+echo "1" > /sys/class/gpio/gpio27/value
 fi
 
 #mount /dev/sda1 $BAG_DIR_NAME;
