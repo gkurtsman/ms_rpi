@@ -10,10 +10,8 @@ fi
 BASE_BAG_DIR=(`basename $BAG_DIR_NAME`)
 mount | grep $BASE_BAG_DIR 2>> /home/bor/Desktop/ms-record-play.log.txt
 if [ $? != 0 ]; then
-	sleep 1
 	mount /dev/sda1 $BAG_DIR_NAME 2>> /home/bor/Desktop/ms-record-play.log.txt
 	if [ $? != 0 ]; then
-		sleep 1
 		mount /dev/sda1 $BAG_DIR_NAME 2>> /home/bor/Desktop/ms-record-play.log.txt
 		if [ $? != 0 ]; then
 			echo "cannot mount $BAG_DIR_NAME" >> /home/bor/Desktop/ms-record-play.log.txt
@@ -21,6 +19,7 @@ if [ $? != 0 ]; then
 		fi
 	fi
 fi
+
 function fname_create
 {
 	LAST=(`cat /var/opt/order.txt`)
@@ -28,6 +27,20 @@ function fname_create
 	echo "$LAST" > /var/opt/order.txt
 	FL=video_$LAST
 }
+
+function disk_space
+{
+	US1=`df /dev/sda1 | sed '/Filesystem/d' | awk {'print $5'} | cut -d% -f1`
+	LIM1=87
+	if [ $US1 \> $LIM1 ]; then
+		return 1;
+	fi
+	return 0;
+}
+
+disk_space
+if [ $? ] ; then
+	exit 1;
 if [ ! -e /var/opt/rb.txt ];
 then
 	echo "0" > /var/opt/rb.txt
@@ -37,9 +50,9 @@ else
 	echo "$RB" > /var/opt/rb.txt
 fi
 fname_create
-#echo "27" > /sys/class/gpio/export
-#echo "out" > /sys/class/gpio/gpio27/direction
-#echo "0" > /sys/class/gpio/gpio27/value
+echo "27" > /sys/class/gpio/export
+echo "out" > /sys/class/gpio/gpio27/direction
+echo "0" > /sys/class/gpio/gpio27/value
 while ms-record-play -r$BAG_DIR_NAME/$FL; do
 #umount $BAG_DIR_NAME;
 
@@ -52,15 +65,15 @@ if [ $TMPR \< $LIM_TMPR ]; then
 echo "temp is low" $TMPR $LIM_TMPR >> /home/bor/Desktop/ms-record-play.log.txt
 else
 echo "temp is high" >> /home/bor/Desktop/ms-record-play.log.txt
-# echo "1" > /sys/class/gpio/gpio27/value
+echo "1" > /sys/class/gpio/gpio27/value
 fi
 
 #mount /dev/sda1 $BAG_DIR_NAME;
 sleep 12
 fname_create;
-US1=`df /dev/sda1 | sed '/Filesystem/d' | awk {'print $5'} | cut -d% -f1`
-LIM1=87
-if [ $US1 \> $LIM1 ]; then
+disk_space
+if [ $? ] ; then
+	echo "disk overloaded" > $LOG_F
 	break;
 fi
 done
