@@ -56,5 +56,10 @@ fi
 #mount /dev/sda1 $BAG_DIR_NAME;
 sleep 12
 fname_create;
+US1=`df /dev/sda1 | sed '/Filesystem/d' | awk {'print $5'} | cut -d% -f1`
+LIM1=87
+if [ $US1 \> $LIM1 ]; then
+	break;
+fi
 done
 umount $BAG_DIR_NAME
