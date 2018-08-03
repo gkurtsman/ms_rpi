@@ -85,7 +85,7 @@ fi
 disk_space;
 if [ $? \> 0 ] ; then
 	echo "disk overloaded" > $LOG_F
-	break;
+	exit 1
 fi
 
 #mount /dev/sda1 $BAG_DIR_NAME;
