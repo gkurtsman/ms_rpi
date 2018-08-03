@@ -17,7 +17,7 @@ function fname_create
 function disk_space
 {
 	US1=`df $DEV_DISK | sed '/Filesystem/d' | awk {'print $5'} | cut -d% -f1`
-	LIM1=87
+	LIM1=90
 	if [ $US1 \> $LIM1 ]; then
 		echo "disk_space ret=1"
 		return 1
