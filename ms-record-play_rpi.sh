@@ -48,7 +48,6 @@ if [ $? != 0 ]; then
 	fi
 fi
 
-<<<<<<< HEAD
 disk_space
 if [ $? \= 1 ];
 then
@@ -57,33 +56,6 @@ then
 fi
 
 if [ ! -e $RB_COUNTER ];
-=======
-function fname_create
-{
-	LAST=(`cat /var/opt/order.txt`)
-	LAST=$(($LAST+$ONE))
-	echo "$LAST" > /var/opt/order.txt
-	FL=video_$LAST
-}
-
-function disk_space
-{
-	US1=`df /dev/sda1 | sed '/Filesystem/d' | awk {'print $5'} | cut -d% -f1`
-	LIM1=87
-	echo "LIM1="$LIM1 "US1="$US1
-	if [ $US1 \> $LIM1 ]; then
-		echo "return 1"
-		exit;
-	fi
-}
-
-disk_space;
-#if [ $? ] ; then
-#	exit 1;
-#fi
-echo "yy"
-if [ ! -e /var/opt/rb.txt ];
->>>>>>> a29f75ef71bacd2a9e9ffa69df4b9a0ae5a805c4
 then
 	echo "0" > $RB_COUNTER
 else
