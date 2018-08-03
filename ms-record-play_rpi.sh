@@ -64,9 +64,9 @@ else
 	echo "$RB" > $RB_COUNTER
 fi
 fname_create
-echo "$LED_GPIO" > /sys/class/gpio/export
-echo "out" > /sys/class/gpio/gpio$LED_GPIO/direction
-echo "0" > /sys/class/gpio/gpio$LED_GPIO/value
+#echo "$LED_GPIO" > /sys/class/gpio/export
+#echo "out" > /sys/class/gpio/gpio$LED_GPIO/direction
+#echo "0" > /sys/class/gpio/gpio$LED_GPIO/value
 while ms-record-play -r$BAG_DIR_NAME/$FL; do
 #umount $BAG_DIR_NAME;
 
@@ -79,7 +79,7 @@ if [ $TMPR \< $LIM_TMPR ]; then
 echo "temp is low" $TMPR $LIM_TMPR >> $LOG_F
 else
 echo "temp is high" >> $LOG_F
-echo "1" > /sys/class/gpio/gpio$LED_GPIO/value
+#echo "1" > /sys/class/gpio/gpio$LED_GPIO/value
 fi
 
 #mount /dev/sda1 $BAG_DIR_NAME;
