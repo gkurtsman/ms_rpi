@@ -52,7 +52,7 @@ if [ $? != 0 ]; then
 fi
 
 disk_space
-if [ $? \> 0 ];
+if [ $? -ne 0 ];
 then
 	echo "overloading"
 	exit 1
@@ -86,7 +86,7 @@ echo "temp is high" >> $LOG_F
 fi
 
 disk_space;
-if [ $? \> 0 ] ; then
+if [ $? -ne 0 ] ; then
 	echo "disk overloaded" > $LOG_F
 	exit 1
 fi
