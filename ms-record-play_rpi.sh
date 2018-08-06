@@ -1,10 +1,10 @@
 #!/bin/bash
 
-LOG_F=/home/bor/Desktop/ms-record-play.log.txt
-NUM_FL=/var/opt/order.txt
-RB_COUNTER=/var/opt/rb.txt
-DEV_DISK=/dev/sda1
-LED_GPIO=27
+export LOG_F=/home/bor/Desktop/ms-record-play.log.txt
+export NUM_FL=/var/opt/order.txt
+export RB_COUNTER=/var/opt/rb.txt
+export DEV_DISK=/dev/sda1
+export LED_GPIO=27
 
 function fname_create
 {
@@ -40,9 +40,9 @@ fi
 BASE_BAG_DIR=(`basename $BAG_DIR_NAME`)
 mount | grep $BASE_BAG_DIR 2>> $LOG_F
 if [ $? != 0 ]; then
-	mount /dev/sda1 $BAG_DIR_NAME 2>> $LOG_F
+	mount $DEV_DISK $BAG_DIR_NAME 2>> $LOG_F
 	if [ $? != 0 ]; then
-		mount /dev/sda1 $BAG_DIR_NAME 2>> $LOG_F
+		mount $DEV_DISK $BAG_DIR_NAME 2>> $LOG_F
 		if [ $? != 0 ]; then
 			echo "cannot mount $BAG_DIR_NAME" >> $LOG_F
 			systemctl reboot
