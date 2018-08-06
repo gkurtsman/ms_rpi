@@ -51,13 +51,13 @@ if [ $? != 0 ]; then
 	fi
 fi
 
-sleep 5
+sync
 disk_space;
 if [ $? -ne 0 ] ; then
-	echo "overloading" "?="$? >> LOG_F
+	echo "overloading" "?="$? >> $LOG_F
 	exit 1 ;
 else
-	echo "not overloading" >> LOG_F
+	echo "not overloading" >> $LOG_F
 fi
 
 if [ ! -e $RB_COUNTER ];
