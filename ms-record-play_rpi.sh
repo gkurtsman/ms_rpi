@@ -51,10 +51,9 @@ if [ $? != 0 ]; then
 	fi
 fi
 
-disk_space
-if [ $? -ne 0 ];
-then
-	echo "overloading"
+disk_space;
+if [ $? -ne 0 ] ; then
+	echo "overloading" >> LOG_F
 	exit 1
 fi
 
@@ -87,7 +86,7 @@ fi
 
 disk_space;
 if [ $? -ne 0 ] ; then
-	echo "disk overloaded" > $LOG_F
+	echo "disk overloaded" >> $LOG_F
 	exit 1
 fi
 
