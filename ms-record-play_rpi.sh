@@ -20,12 +20,12 @@ function disk_space
 	US1=`df $DEV_DISK | sed '/Filesystem/d' | awk {'print $4'}`
 	declare -i UI1=$US1
 	declare -i LIM1=1048576	#1G
-	echo "UI1="$UI1 ",LIM1="$LIM1
+	echo "UI1="$UI1 ",LIM1="$LIM1 >> $LOG_F
 	if [ $US1 -lt $LIM1 ]; then
-		echo "disk_space ret=1"
+		echo "disk_space ret=1" >> $LOG_F
 		return 1
 	fi
-	echo "disk_space ret=0"
+	echo "disk_space ret=0" >> $LOG_F
 	return 0
 }
 
@@ -53,8 +53,10 @@ fi
 
 disk_space;
 if [ $? -ne 0 ] ; then
-	echo "overloading" >> LOG_F
-	exit 1
+	echo "overloading" "?="$? >> LOG_F
+	exit 1 ;
+else
+	echo "not overloading" >> LOG_F
 fi
 
 if [ ! -e $RB_COUNTER ];
