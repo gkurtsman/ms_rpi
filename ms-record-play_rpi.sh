@@ -82,7 +82,6 @@ sleep 12
 disk_space;
 if [ $? -ne 0 ] ; then
 	echo "disk overloaded" >> $LOG_F
-	sleep 3
 	exit 1
 fi
 
