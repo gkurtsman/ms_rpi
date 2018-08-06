@@ -53,10 +53,7 @@ fi
 
 disk_space;
 if [ $? -ne 0 ] ; then
-	echo "overloading" "?="$? >> $LOG_F
 	exit 1 ;
-else
-	echo "not overloading" >> $LOG_F
 fi
 
 if [ ! -e $RB_COUNTER ];
@@ -68,11 +65,7 @@ else
 	echo "$RB" > $RB_COUNTER
 fi
 fname_create
-#echo "$LED_GPIO" > /sys/class/gpio/export
-#echo "out" > /sys/class/gpio/gpio$LED_GPIO/direction
-#echo "0" > /sys/class/gpio/gpio$LED_GPIO/value
 while ms-record-play -r$BAG_DIR_NAME/$FL; do
-#umount $BAG_DIR_NAME;
 
 vcgencmd measure_temp > /tmp/temperature.txt;
 TMPR=(`cat /tmp/temperature.txt`)
@@ -80,10 +73,9 @@ TMPR=$(echo "$TMPR" | cut -f 1 -d "'")
 TMPR=$(echo "$TMPR" | cut -f 2 -d "=")
 LIM_TMPR=90
 if [ $TMPR \< $LIM_TMPR ]; then
-echo "temp is low" $TMPR $LIM_TMPR >> $LOG_F
+	echo "temp is low" $TMPR $LIM_TMPR >> $LOG_F
 else
-echo "temp is high" >> $LOG_F
-#echo "1" > /sys/class/gpio/gpio$LED_GPIO/value
+	echo "temp is high" >> $LOG_F
 fi
 
 sleep 12
@@ -94,7 +86,6 @@ if [ $? -ne 0 ] ; then
 	exit 1
 fi
 
-#mount /dev/sda1 $BAG_DIR_NAME;
 fname_create;
 done
 umount $BAG_DIR_NAME
