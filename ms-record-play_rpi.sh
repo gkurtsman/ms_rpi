@@ -23,10 +23,10 @@ function disk_space
 	echo "UI1="$UI1 ",LIM1="$LIM1 >> $LOG_F
 	if [ $US1 -lt $LIM1 ]; then
 		echo "disk_space ret=1" >> $LOG_F
-		return 1
+		exit 1
 	fi
 	echo "disk_space ret=0" >> $LOG_F
-	return 0
+	exit 0
 }
 
 ONE=1
@@ -51,6 +51,7 @@ if [ $? != 0 ]; then
 	fi
 fi
 
+sleep 5
 disk_space;
 if [ $? -ne 0 ] ; then
 	echo "overloading" "?="$? >> LOG_F
