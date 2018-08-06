@@ -26,7 +26,7 @@ function disk_space
 		exit 1
 	fi
 	echo "disk_space ret=0" >> $LOG_F
-	exit 0
+	return 0
 }
 
 ONE=1
