@@ -51,7 +51,6 @@ if [ $? != 0 ]; then
 	fi
 fi
 
-sync
 disk_space;
 if [ $? -ne 0 ] ; then
 	echo "overloading" "?="$? >> $LOG_F
@@ -87,6 +86,7 @@ echo "temp is high" >> $LOG_F
 #echo "1" > /sys/class/gpio/gpio$LED_GPIO/value
 fi
 
+sleep 12
 disk_space;
 if [ $? -ne 0 ] ; then
 	echo "disk overloaded" >> $LOG_F
@@ -94,7 +94,6 @@ if [ $? -ne 0 ] ; then
 fi
 
 #mount /dev/sda1 $BAG_DIR_NAME;
-sleep 12
 fname_create;
 done
 umount $BAG_DIR_NAME
