@@ -26,7 +26,7 @@ function disk_space
 		exit 1
 	fi
 	echo "disk_space ret=0" >> $LOG_F
-	return 0
+	exit 0
 }
 
 ONE=1
@@ -82,6 +82,7 @@ sleep 12
 disk_space;
 if [ $? -ne 0 ] ; then
 	echo "disk overloaded" >> $LOG_F
+	echo "ms-record-play_rpi.sh, disk overloaded"
 	exit 1
 fi
 
