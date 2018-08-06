@@ -1,10 +1,10 @@
 #!/bin/bash
 
-export LOG_F=/home/bor/Desktop/ms-record-play.log.txt
-export NUM_FL=/var/opt/order.txt
-export RB_COUNTER=/var/opt/rb.txt
-export DEV_DISK=/dev/sda1
-export LED_GPIO=27
+LOG_F=/home/bor/Desktop/ms-record-play.log.txt
+NUM_FL=/var/opt/order.txt
+RB_COUNTER=/var/opt/rb.txt
+DEV_DISK=/dev/sda1
+LED_GPIO=27
 
 function fname_create
 {
