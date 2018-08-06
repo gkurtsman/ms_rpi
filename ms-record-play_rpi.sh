@@ -90,7 +90,7 @@ sleep 12
 disk_space;
 if [ $? -ne 0 ] ; then
 	echo "disk overloaded" >> $LOG_F
-	umount $BAG_DIR_NAME
+	umount $DEV_DISK
 	exit 1
 fi
 
