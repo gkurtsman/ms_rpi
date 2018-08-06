@@ -67,6 +67,14 @@ fi
 fname_create
 while ms-record-play -r$BAG_DIR_NAME/$FL; do
 
+sleep 12
+disk_space;
+if [ $? -ne 0 ] ; then
+	echo "disk overloaded" >> $LOG_F
+	echo "ms-record-play_rpi.sh, disk overloaded"
+	exit 1
+fi
+
 vcgencmd measure_temp > /tmp/temperature.txt;
 TMPR=(`cat /tmp/temperature.txt`)
 TMPR=$(echo "$TMPR" | cut -f 1 -d "'")
@@ -76,14 +84,6 @@ if [ $TMPR \< $LIM_TMPR ]; then
 	echo "temp is low" $TMPR $LIM_TMPR >> $LOG_F
 else
 	echo "temp is high" >> $LOG_F
-fi
-
-sleep 12
-disk_space;
-if [ $? -ne 0 ] ; then
-	echo "disk overloaded" >> $LOG_F
-	echo "ms-record-play_rpi.sh, disk overloaded"
-	exit 1
 fi
 
 fname_create;
