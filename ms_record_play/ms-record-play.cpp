@@ -458,6 +458,7 @@ HERE: to include post-processing
 			}
 			usleep(50000);
 		}
+		sync();
 #else
 		printf ("to stop push button\n"); 
 		stop_button->export_gpio();
@@ -511,6 +512,7 @@ HERE: to include post-processing
 			std::cerr << "cannot stop WDT" << "\n";
 		*/
 		close(watchdog_fd);
+		sync();
 #endif
 	}
 //	connected_devices.~device_container();
