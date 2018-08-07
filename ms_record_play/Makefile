@@ -20,3 +20,6 @@ ms-recofd-play: ms-record-play.cpp ms-record-play.h
 
 clean:
 	rm -f ms-record-play *.ini
+
+install: ms-record-play
+	cp ms-record-play /usr/local/bin
