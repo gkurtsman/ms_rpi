@@ -1,7 +1,7 @@
 #!/bin/bash
 
 LOG_F=/home/bor/Desktop/ms-record-play.log.txt
-> $LOG_F
+echo "=======================================================" > $LOG_F
 NUM_FL=/var/opt/order.txt
 RB_COUNTER=/var/opt/rb.txt
 DEV_DISK=/dev/sda1
