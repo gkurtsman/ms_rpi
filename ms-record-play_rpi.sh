@@ -1,7 +1,7 @@
 #!/bin/bash
 
 LOG_F=/home/bor/Desktop/ms-record-play.log.txt
-echo "=======================================================" > $LOG_F
+echo "=======================================================" >> $LOG_F
 NUM_FL=/var/opt/order.txt
 RB_COUNTER=/var/opt/rb.txt
 DEV_DISK=/dev/sda1
@@ -35,8 +35,8 @@ if [ -z $1 ]
 then
 	BAG_DIR_NAME=/mnt/bigflash
 else
-	echo "Parm 1="$1
-	BAG_DIR_NAME = $1
+	echo "Parm 1="$1 >> $LOG_F
+	BAG_DIR_NAME=$1
 fi
 BASE_BAG_DIR=(`basename $BAG_DIR_NAME`)
 mount | grep $BASE_BAG_DIR >> $LOG_F
@@ -53,11 +53,11 @@ if [ $? != 0 ]; then
 fi
 
 disk_space;
-if [ $? -ne 0 ] ; then
+if [ $? != 0 ] ; then
 	exit 1 ;
 fi
-echo "df first"
-df $DEV_DISK
+echo "df first" >> $LOG_F
+df $DEV_DISK >> $LOG_F
 
 if [ ! -e $RB_COUNTER ];
 then
@@ -69,29 +69,29 @@ else
 fi
 fname_create
 while ms-record-play -r$BAG_DIR_NAME/$FL; do
-echo "ms-record-play ret int="$?
+echo "ms-record-play ret int="$? >> $LOG_F
 
 sleep 12
-echo "df second"
-df $DEV_DISK
+echo "df second" >> $LOG_F
+df $DEV_DISK >> $LOG_F
 
 disk_space;
-if [ $? -ne 0 ] ; then
+if [ $? != 0 ] ; then
 	echo "disk overloaded" >> $LOG_F
 	echo "ms-record-play_rpi.sh, disk overloaded"
 	exit 1
 fi
 
 vcgencmd measure_temp > /tmp/temperature.txt;
-TMPR=(`cat /tmp/temperature.txt`)
+declare -i TMPR=(`cat /tmp/temperature.txt`)
 TMPR=$(echo "$TMPR" | cut -f 1 -d "'")
 TMPR=$(echo "$TMPR" | cut -f 2 -d "=")
-LIM_TMPR=90
-if [ $TMPR \> $LIM_TMPR ]; then
+declare -i LIM_TMPR=90
+if [ $TMPR -gt $LIM_TMPR ]; then
 	echo "temp is high" >> $LOG_F
 fi
 
 fname_create;
 done
-echo "ms-record-play ret ext="$?
-df $DEV_DISK
+echo "ms-record-play ret ext="$? >> $LOG_F
+df $DEV_DISK >> $LOG_F
