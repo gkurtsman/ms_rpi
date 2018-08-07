@@ -83,11 +83,12 @@ if [ $? != 0 ] ; then
 fi
 
 vcgencmd measure_temp > /tmp/temperature.txt;
-declare -i TMPR=(`cat /tmp/temperature.txt`)
+TMPR=(`cat /tmp/temperature.txt`)
 TMPR=$(echo "$TMPR" | cut -f 1 -d "'")
 TMPR=$(echo "$TMPR" | cut -f 2 -d "=")
+declare -i TMPRI = $TMPR
 declare -i LIM_TMPR=90
-if [ $TMPR -gt $LIM_TMPR ]; then
+if [ $TMPRI -gt $LIM_TMPR ]; then
 	echo "temp is high" >> $LOG_F
 fi
 
