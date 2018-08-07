@@ -1,6 +1,7 @@
 #!/bin/bash
 
 LOG_F=/home/bor/Desktop/ms-record-play.log.txt
+> $LOG_F
 NUM_FL=/var/opt/order.txt
 RB_COUNTER=/var/opt/rb.txt
 DEV_DISK=/dev/sda1
@@ -38,7 +39,7 @@ else
 	BAG_DIR_NAME = $1
 fi
 BASE_BAG_DIR=(`basename $BAG_DIR_NAME`)
-mount | grep $BASE_BAG_DIR 2>> $LOG_F
+mount | grep $BASE_BAG_DIR >> $LOG_F
 if [ $? != 0 ]; then
 	mount $DEV_DISK $BAG_DIR_NAME 2>> $LOG_F
 	if [ $? != 0 ]; then
@@ -55,6 +56,8 @@ disk_space;
 if [ $? -ne 0 ] ; then
 	exit 1 ;
 fi
+echo "df first"
+df $DEV_DISK
 
 if [ ! -e $RB_COUNTER ];
 then
@@ -66,8 +69,12 @@ else
 fi
 fname_create
 while ms-record-play -r$BAG_DIR_NAME/$FL; do
+echo "ms-record-play ret int="$?
 
 sleep 12
+echo "df second"
+df $DEV_DISK
+
 disk_space;
 if [ $? -ne 0 ] ; then
 	echo "disk overloaded" >> $LOG_F
@@ -80,12 +87,11 @@ TMPR=(`cat /tmp/temperature.txt`)
 TMPR=$(echo "$TMPR" | cut -f 1 -d "'")
 TMPR=$(echo "$TMPR" | cut -f 2 -d "=")
 LIM_TMPR=90
-if [ $TMPR \< $LIM_TMPR ]; then
-	echo "temp is low" $TMPR $LIM_TMPR >> $LOG_F
-else
+if [ $TMPR \> $LIM_TMPR ]; then
 	echo "temp is high" >> $LOG_F
 fi
 
 fname_create;
 done
-umount $BAG_DIR_NAME
+echo "ms-record-play ret ext="$?
+df $DEV_DISK
