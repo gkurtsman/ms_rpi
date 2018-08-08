@@ -4,5 +4,20 @@ printf "usage: \n %s <directory name>\n" $0
 exit 1
 fi
 
+declare -i CNT_GOOD=0
+declare -i CNT_BAD=0
+
 #for FL in $1/* ; do FNA=$(echo "$FL" | cut -f 1 -d '.'); ms-record-play -p$FNA; done
-for FL in $1/* ; do echo "realsense-viewer "$FL; realsense-viewer $FL; done
+for FL in $1/* ; do
+#echo "realsense-viewer "$FL
+#realsense-viewer $FL
+FNA=$(echo "$FL" | cut -f 1 -d '.')
+echo "ms-record_play -p$FNA"
+ms-record-play -p$FNA
+if [ $? -eq 0 ]; then
+CNT_GOOD=$CNT_GOOD+1
+else
+CNT_BAD=$CNT_BAD+1
+fi
+echo "CNT_GOOD="$CNT_GOOD ",CNT_BAD="$CNT_BAD
+done
