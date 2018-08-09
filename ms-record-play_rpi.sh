@@ -18,7 +18,7 @@ function fname_create
 function disk_space
 {
 #	US1=`df $DEV_DISK | sed '/Filesystem/d' | awk {'print $5'} | cut -d% -f1`
-	US1=`df /dev/sda1 | sed '/Filesystem/d' | awk {'print $4'}`
+	US1=`df $DEV_DISK | sed '/Filesystem/d' | awk {'print $4'}`
 	declare -i UI1=$US1
 	declare -i LIM1=1048576
 	echo "UI1="$UI1 ",LIM1="$LIM1 >> $LOG_F
@@ -68,12 +68,10 @@ else
 	echo "$RB" > $RB_COUNTER
 fi
 fname_create
-while ms-record-play -r$BAG_DIR_NAME/$FL; do
+while ms-record-play -r$BAG_DIR_NAME/$FL 1>> $LOG_F 2>&1; do
 echo "ms-record-play ret int="$? >> $LOG_F
 
-sleep 12
-echo "df second" >> $LOG_F
-df $DEV_DISK >> $LOG_F
+sleep 11
 
 disk_space;
 if [ $? != 0 ] ; then
@@ -86,7 +84,8 @@ vcgencmd measure_temp > /tmp/temperature.txt;
 TMPR=(`cat /tmp/temperature.txt`)
 TMPR=$(echo "$TMPR" | cut -f 1 -d "'")
 TMPR=$(echo "$TMPR" | cut -f 2 -d "=")
-declare -i TMPRI = $TMPR
+TMPR=$(echo "$TMPR" | cut -f 1 -d ".")
+declare -i TMPRI=$TMPR
 declare -i LIM_TMPR=90
 if [ $TMPRI -gt $LIM_TMPR ]; then
 	echo "temp is high" >> $LOG_F
