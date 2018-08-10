@@ -62,7 +62,9 @@ static void usage (std::string& prog_name)
 	printf ("       extension 'bag' is added to file name by the program\n");
 }
  
-	rs2::align align_to(RS2_STREAM_DEPTH);
+	rs2::align align_to(RS2_STREAM_COLOR);
+//	rs2::align align_to(RS2_STREAM_INFRARED);
+//	rs2::align align_to(RS2_STREAM_DEPTH);
 	rs2::colorizer color_map;
 
 #if ARCH == 1
@@ -189,6 +191,7 @@ public:
 		filename+=".bag";	/* TODO: to add durability of record to file_name */
 		// Create a shared pointer to a pipeline
 
+#if 0
 		if (opt.compare("p")) {								// not "p"
 			// Start streaming with default configuration
 			pipe.start();
@@ -198,15 +201,16 @@ public:
 			// Create a pipeline from the given device
 			pipe.stop();
 		}
+#endif
 		rs2::config c;
 		if (!opt.compare("r")) {							// is "r"
 			c.enable_stream(RS2_STREAM_DEPTH, -1, DEPTH_RES_WIDTH, DEPTH_RES_HEIGTH,
 				RS2_FORMAT_Z16, FRAME_RATE);
 			c.enable_stream(RS2_STREAM_COLOR, -1, COLOR_RES_WIDTH, COLOR_RES_HEIGTH,
 				RS2_FORMAT_RGB8, FRAME_RATE);
-#if 0
 			c.enable_stream(RS2_STREAM_INFRARED, -1, COLOR_RES_WIDTH, COLOR_RES_HEIGTH,
 				RS2_FORMAT_Y8, FRAME_RATE);
+#if 0
 			c.enable_stream(RS2_STREAM_INFRARED,1);
 #endif
 			c.enable_record_to_file(filename);
@@ -216,7 +220,7 @@ public:
         rs2::pipeline_profile profile = pipe.start(c);
 		// Hold it internally
 
-		if (!opt.compare("p")) {							// not "p"
+		if (!opt.compare("p")) {							// is "p"
 			_devices.emplace(str, view_port{ {},{},{}, pipe, profile });
 		}
 	}
@@ -277,7 +281,7 @@ public:
 //					return false;
 				frame_count++;
 				// TODO: postprocessing ??:
-//				frames = align_to.process(frames);
+				frames = align_to.process(frames);
 				rs2::frame depth = frames.get_depth_frame();
 				/* determinating width and height for information aim */
 				if (show) {

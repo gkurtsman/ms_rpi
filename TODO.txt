@@ -1,13 +1,20 @@
 1. for RPI:
-	1.8. IR on rpi
+-	1.8. IR on rpi
 	1.1. sync depth and rgb for ms-record-play;
-+	1.2. reliability of autonomous mode;
--	1.3. to make wifi on rpi
+	1.2. conformance of rgb and depth pixels;
++	1.3. reliability of autonomous mode;
+-	1.4. to make wifi on rpi
 	1.5. to decrease resolution and frames rate to minimum
 +	1.6. to try 2TB disk
 -	1.7. wifi
-	1.9. very small number of frames in minute
+-	1.9. very small number of frames in minute
 +	1.10. after 2.5 hours of working file numbers are jumped from 247 to 1 ????
+	
 2. for PC
-	1.1. to investigate stability on PC with short and long USB cable
-	1.2. to make conditional compilation for watchdog
++	2.1. to investigate stability on PC with short and long USB cable
+	2.2. to make conditional compilation for watchdog
+3. for UP
+	3.1. to try disk with camera
+	3.2. to investigate watchdog implementation
+4. OpenCV
+	4.1. SB's program and realsense implementation
