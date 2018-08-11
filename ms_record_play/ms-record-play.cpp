@@ -164,6 +164,68 @@ std::string GPIOClass::get_gpionum(){
 }
 #endif
 
+using pixel = std::pair<int, int>;
+
+// Toggle helper class will be used to render the coordinate button
+struct toggle
+{
+    toggle() : x(0.f), y(0.f) {}
+    toggle(float x, float y)
+        : x(std::min(std::max(x, 0.f), 1.f)),
+          y(std::min(std::max(y, 0.f), 1.f))
+    {}
+
+    // Move from [0,1] space to pixel space of specific frame
+    pixel get_pixel(rs2::depth_frame frame) const
+    {
+        int px = x * frame.get_width();
+        int py = y * frame.get_height();
+        return{ px, py };
+    }
+
+    void render(const window& app)
+    {
+        // Render a circle
+        const float r = 10;
+        const float segments = 16;
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_ONE_MINUS_DST_COLOR, GL_ONE_MINUS_SRC_COLOR);
+        glColor3f(0.f, 1.0f, 0.0f);
+        glLineWidth(2);
+        glBegin(GL_LINE_STRIP);
+        for (auto i = 0; i <= segments; i++)
+        {
+            auto t = 2 * M_PI * float(i) / segments;
+            glVertex2f(x * app.width()  + cos(t) * r,
+                       y * app.height() + sin(t) * r);
+        }
+        glEnd();
+        glDisable(GL_BLEND);
+        glColor3f(1.f, 1.f, 1.f);
+    }
+
+    // This helper function is used to find the button
+    // closest to the mouse cursor
+    // Since we are only comparing this distance, sqrt can be safely skipped
+    float dist_2d(const toggle& other) const
+    {
+        return pow(x - other.x, 2) + pow(y - other.y, 2);
+    }
+
+    float x;
+    float y;
+    bool selected = false;
+};
+
+// Application state shared between the main-thread and GLFW events
+struct state
+{
+    bool mouse_down = false;
+    toggle button;
+};
+
+	state app_state;
+
 class device_container
 {
     // Helper struct per pipeline
@@ -232,8 +294,7 @@ public:
         auto itr = _devices.begin();
         while(itr != _devices.end())
         {
-            if (info.was_removed(itr->second.profile.get_device()))
-            {
+            if (info.was_removed(itr->second.profile.get_device())) {
                 itr = _devices.erase(itr);
             }
             else
@@ -341,6 +402,7 @@ public:
 
 	void render_textures(int cols, int rows, float view_width, float view_height)
     {
+		// Define application state and position the ruler buttons
         std::lock_guard<std::mutex> lock(_mutex);
         int stream_no = 0;
         for (auto&& view : _devices)
@@ -445,6 +507,15 @@ HERE: to include post-processing
 				float view_height = (app.height() / rows);
 
 				connected_devices.render_textures(cols, rows, view_width, view_height);
+				float b_x = 0.45f;
+				float b_y = 0.5f;
+				for (int i=0; i<rows; i++)
+				for (int j=0; j<cols; j++) {
+					float bviewer_x = 1.f / cols * j + b_x / cols;
+					float bviewer_y = 1 / rows * i + b_y / rows;
+					app_state.button = { bviewer_x, bviewer_y };
+					app_state.button.render(app);
+				}
 			}
 		}
 		printf ("frame count = %ld\n",connected_devices.frame_count);
