@@ -5,7 +5,7 @@ import imutils
 import cv2
 import os.path
 
-DEBUG=1
+DEBUG=0
  
 # construct the argument parse and parse the arguments
 ap = argparse.ArgumentParser()
@@ -35,7 +35,7 @@ if from_bag_file:
 	if DEBUG:
 		print("enable_device_from_file()")
 	config.enable_stream(rs.stream.color) #, 640, 480, rs.format.rgb8, 15) #TODO: infrared should be here
-	config.enable_stream(rs.stream.color,format=rs.format.any);
+#	config.enable_stream(rs.stream.color,format=rs.format.rgb8);
 	if DEBUG:
 		print("enable_stream()")
 	pipeline.start(config)
