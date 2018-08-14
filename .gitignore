@@ -3,3 +3,5 @@
 ms-record-play
 ms_ping_wdt
 *.ini
+cv
+pyrealsense*.so*
