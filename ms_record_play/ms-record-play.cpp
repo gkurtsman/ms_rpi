@@ -11,6 +11,8 @@
 #include <imgui.h>
 #include "imgui_impl_glfw.h"
 
+#define WDT
+// #undef WDT
 // Includes for time display
 #include <sstream>
 #include <iostream>
@@ -21,7 +23,9 @@
 #include <sys/stat.h>
 #include <fcntl.h>
 #include <sys/ioctl.h>
+#ifdef WDT
 #include <linux/watchdog.h>
+#endif
 #include <errno.h>
 
 #include <sys/time.h>
@@ -447,7 +451,9 @@ HERE: to include post-processing
 	GPIOClass* run_led = new GPIOClass(RUN_LED);
 	GPIOClass* stop_button = new GPIOClass(STOP_BUTTON);
 #endif
+#ifdef WDT
 	time_t wdt_mark;
+#endif
 
 	if (argc < 2) {
 		usage (pname);
@@ -549,6 +555,7 @@ HERE: to include post-processing
 		stop_button->setdir_gpio("in");
 		run_led->setdir_gpio("out");
 		run_led->setval_gpio("1");
+#ifdef WDT
 		wdt_mark = begin_sec;
 		int watchdog_fd = open("/dev/watchdog", O_WRONLY);
 
@@ -562,6 +569,7 @@ HERE: to include post-processing
 			std::cerr << "cannot set wdt period" << "\n";
 			return EXIT_FAILURE;
 		}
+#endif
 
 		while(1) {
 #if 0
@@ -578,22 +586,26 @@ HERE: to include post-processing
 			if (end_sec - begin_sec > MAX_RECORD_TIME) {
 				break;
 			}
+#ifdef WDT
 			if (end_sec - wdt_mark > WDT_PERIOD / 5) {
 				wdt_mark = end_sec;
 				if (write(watchdog_fd, "\0", 1) < 0)
 					std::cerr << "cannot ping WDT" << "\n";
 			}
+#endif
 		}
 //		connected_devices.pipe.stop();
 		stop_button->unexport_gpio();
 		run_led->unexport_gpio();
 		delete stop_button;
 		delete run_led;
+#ifdef WDT
 		/* watchtog stopping:
 		if (write(watchdog_fd, "V", 1) < 0)
 			std::cerr << "cannot stop WDT" << "\n";
 		*/
 		close(watchdog_fd);
+#endif
 #endif
 	}
 //	connected_devices.~device_container();
