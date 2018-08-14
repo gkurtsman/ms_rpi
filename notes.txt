@@ -10,6 +10,9 @@
 	1.9. to create /var/opt/order.txt file with '100' text
 	1.10. to edit crontab for '@reboot sudo /home/bor/Develop/ms/ms_rpi/ms-record-play_rpi.sh' start with sudo
 	1.11. to make ext2 fs on USB disk.
+	1.12. to set 'master' git branch
+	1.13. to set WDT definition
+	1.14. to unset DEBUG definition
 
 Select an editor.  To change later, run 'select-editor'
 
