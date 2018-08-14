@@ -12,7 +12,7 @@
 #include "imgui_impl_glfw.h"
 
 #define WDT
-// #undef WDT
+#undef WDT
 // Includes for time display
 #include <sstream>
 #include <iostream>
@@ -274,10 +274,9 @@ public:
 				RS2_FORMAT_Z16, FRAME_RATE);
 			c.enable_stream(RS2_STREAM_COLOR, -1, COLOR_RES_WIDTH, COLOR_RES_HEIGTH,
 				RS2_FORMAT_RGB8, FRAME_RATE);
+#if ARCH == 0
 			c.enable_stream(RS2_STREAM_INFRARED, -1, COLOR_RES_WIDTH, COLOR_RES_HEIGTH,
 				RS2_FORMAT_Y8, FRAME_RATE);
-#if 0
-			c.enable_stream(RS2_STREAM_INFRARED,1);
 #endif
 			c.enable_record_to_file(filename);
 		} else
