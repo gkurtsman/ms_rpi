@@ -1,13 +1,13 @@
 #ifndef __MS_RECORD_PLAY_H__
 #define __MS_RECORD_PLAY_H__
-#if 0
+#if 1
 #define DEPTH_RES_WIDTH		640
 #define DEPTH_RES_HEIGTH	480
 
 #define COLOR_RES_WIDTH		640
 #define COLOR_RES_HEIGTH	480
 
-#define FRAME_RATE	15
+#define FRAME_RATE	6
 #else
 #define DEPTH_RES_WIDTH		1280
 #define DEPTH_RES_HEIGTH	720
