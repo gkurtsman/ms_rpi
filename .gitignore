@@ -5,3 +5,4 @@ ms_ping_wdt
 *.ini
 cv
 pyrealsense*.so*
+*.diff

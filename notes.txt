@@ -13,6 +13,7 @@
 	1.12. to set 'master' git branch
 	1.13. to set WDT definition
 	1.14. to unset DEBUG definition
+	1.15. to remove keys: -O0, -g, -ggdb from Makefile
 
 Select an editor.  To change later, run 'select-editor'
 
