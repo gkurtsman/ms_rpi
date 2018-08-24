@@ -55,28 +55,35 @@ try:
         # grab the current frame and initialize the status text
         if DEBUG:
             print("pipeline()=",pipeline)
-        frames = pipeline.wait_for_frames()
-        color_frame = frames.get_color_frame()
-        color_image = np.asanyarray(color_frame.get_data())
-        status = "No Targets"
+        a = pipeline.poll_for_frames(frame)
+        a = True
+        if a == True:
+            print("poll OK")
+        else:
+            print("poll FAILED")
+#        frames = pipeline.wait_for_frames()
+#        frame = pipeline.wait_for_frames()
+#        color_frame = frames.get_color_frame()
+#        color_image = np.asanyarray(color_frame.get_data())
+#        status = "No Targets"
     
         # show the frame and record if a key is pressed
-        cv2.imshow("Original", color_image)
+#        cv2.imshow("Original", color_image)
 
-        k = cv2.waitKey(1) & 0xFF
+#        k = cv2.waitKey(1) & 0xFF
 
         fps.update()
 
         # if the `q` key was pressed, break from the loop
-        if k == ord("q"):
-            break
+#        if k == ord("q"):
+#            break
 
         fps.stop()
         print("[INFO] elasped time: {:.2f}".format(fps.elapsed()))
         print("[INFO] approx. FPS: {:.2f}".format(fps.fps()))
 
-        pipeline.stop()
-        cv2.destroyAllWindows()
+    pipeline.stop()
+    cv2.destroyAllWindows()
 
 finally:
     pass
