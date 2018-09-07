@@ -38,15 +38,19 @@ else
 	echo "Parm 1="$1 >> $LOG_F
 	BAG_DIR_NAME=$1
 fi
-BASE_BAG_DIR=(`basename $BAG_DIR_NAME`)
-mount | grep $BASE_BAG_DIR >> $LOG_F
+sleep 2
+umount $DEV_DISK
+BASE_BAG_DIR=(`basename $DEV_DISK`)
+mount | grep $DEV_DISK >> $LOG_F
 if [ $? != 0 ]; then
 	mount $DEV_DISK $BAG_DIR_NAME 2>> $LOG_F
+	sleep 2
 	if [ $? != 0 ]; then
 		mount $DEV_DISK $BAG_DIR_NAME 2>> $LOG_F
+		sleep 2
 		if [ $? != 0 ]; then
 			echo "cannot mount $BAG_DIR_NAME" >> $LOG_F
-			systemctl reboot
+#			systemctl reboot
 			exit
 		fi
 	fi
