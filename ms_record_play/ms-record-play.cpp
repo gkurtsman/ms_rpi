@@ -6,15 +6,17 @@
 #include <librealsense2/rs.hpp> // Include RealSense Cross Platform API
 #include <librealsense2/rsutil.h>
 #include "example.hpp"          // Include short list of convenience functions for rendering
-#include <chrono>
+#include <librealsense2/rs_advanced_mode.hpp>
 
 #include <imgui.h>
 #include "imgui_impl_glfw.h"
+#include <chrono>
 
 // Includes for time display
 #include <sstream>
 #include <iostream>
 #include <fstream>
+#include <streambuf>
 #include <iomanip>
 #include <unistd.h>
 #include <sys/types.h>
@@ -214,6 +216,12 @@ public:
 			c.enable_device_from_file(filename);
 		// Start the pipeline with the configuration
         rs2::pipeline_profile profile = pipe.start(c);
+		if (!opt.compare("r")) {
+			std::ifstream t("SRC_DIR/default+.json");
+			std::string str((std::istreambuf_iterator<char>(t)),std::istreambuf_iterator<char>());
+			rs400::advanced_mode dev = profile.get_device();
+			dev.load_json(str);
+		}
 		// Hold it internally
 
 		if (!opt.compare("p")) {							// not "p"
