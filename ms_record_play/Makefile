@@ -3,12 +3,13 @@ ARCH=1 #1 - arm, 0 - x86_64
 LIBREALSENSE_TREE := $(HOME)/Develop/librealsense
 LIBREALSENSE_INCLUDES := $(LIBREALSENSE_TREE)/include
 LIBREALSENSE_EXAMPLES := $(LIBREALSENSE_TREE)/examples
+LIBREALSENSE_SRC := $(LIBREALSENSE_TREE)/src
+LIBREALSENSE_IMGUI := $(LIBREALSENSE_TREE)/third-party/imgui
 LIBREALSENSE_3PARTY := $(LIBREALSENSE_TREE)/build/examples/record-playback/CMakeFiles/rs-record-playback.dir/__/__/third-party
 
-SRC_DIR := $(HOME)/Develop/ms_rpi_master/ms_record_play
-
 MCFLAGS := -I $(LIBREALSENSE_EXAMPLES) -I $(LIBREALSENSE_EXAMPLES)/../third-party/imgui
-MCFLAGS += -std=c++11 -DARCH=$(ARCH) -DSRC_DIR=$(SRC_DIR) -O2
+MCFLAGS := -I $(LIBREALSENSE_SRC) -I $(LIBREALSENSE_IMGUI)
+MCFLAGS += -std=c++11 -DARCH=$(ARCH) -O0 -g -ggdb
 
 LDFLAGS := -L /usr/local/lib -L /usr/lib/arm-linux-gnueabihf/ -l realsense2
 LDFLAGS += -l GL -l GLU -l glfw

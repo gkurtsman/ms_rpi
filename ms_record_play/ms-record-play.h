@@ -1,5 +1,8 @@
 #ifndef __MS_RECORD_PLAY_H__
 #define __MS_RECORD_PLAY_H__
+
+#define DEFAULT_JSON	"default.json"
+
 #if 1
 #define DEPTH_RES_WIDTH		640
 #define DEPTH_RES_HEIGTH	480
@@ -20,6 +23,8 @@
 
 #define FRAME_TIMEOUT 10000 // ms
 #define MAX_RECORD_TIME	60	// sec
+
+#define ARRAY_LN(arr) sizeof(arr)/sizeof(arr[0])
 
 #if ARCH == 1
 #define RUN_LED			"13"

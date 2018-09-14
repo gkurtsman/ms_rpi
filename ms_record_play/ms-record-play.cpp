@@ -7,6 +7,9 @@
 #include <librealsense2/rsutil.h>
 #include "example.hpp"          // Include short list of convenience functions for rendering
 #include <librealsense2/rs_advanced_mode.hpp>
+//#include <api.h>
+#include <librealsense2/rs_device.h>
+#include <librealsense2/rs_types.h>
 
 #include <imgui.h>
 #include "imgui_impl_glfw.h"
@@ -18,6 +21,9 @@
 #include <fstream>
 #include <streambuf>
 #include <iomanip>
+#include <sys/types.h>
+#include <sys/stat.h>
+#include <fcntl.h>
 #include <unistd.h>
 #include <sys/types.h>
 #include <sys/stat.h>
@@ -41,12 +47,15 @@
 #include "debug.h"
 #include "ms-record-play.h"
 
-const std::string no_camera_message = "No camera connected, please connect";
-const std::string platform_camera_name = "Platform Camera";
+static const std::string no_camera_message = "No camera connected, please connect";
+static const std::string platform_camera_name = "Platform Camera";
+
+static char json = '\0';
+static std::string file_json;
 
 // Helper function for dispaying time conveniently
-std::string pretty_time(std::chrono::nanoseconds duration);
-void draw_seek_bar(rs2::playback& playback, int* seek_pos, float2& location, float width);
+static std::string pretty_time(std::chrono::nanoseconds duration);
+static void draw_seek_bar(rs2::playback& playback, int* seek_pos, float2& location, float width);
 
 	rs2::disparity_transform depth2disparity;
 	rs2::disparity_transform disparity2depth(false);
@@ -58,14 +67,13 @@ static void usage (std::string& prog_name)
 	std::size_t found = prog_name.find_last_of("/\\");
 	std::string fn = prog_name.substr(found+1,1000);
 	printf ("usage: %s <arg>\n",fn.c_str());
-	printf ("       arg is {-r,-p} [<file name>] - either (record to: '-r')\n");
+	printf ("       arg is {-r,-p} [<file name>] [j file name] - either (record to: '-r')\n");
 	printf ("       or (play from: '-w') file 'file name'.\n");
-	printf ("       If there isn't file name argument, default file name is 'a'.\n");
-	printf ("       extension 'bag' is added to file name by the program\n");
+	printf ("       j file name - optional file .json with preset values");
 }
  
-	rs2::align align_to(RS2_STREAM_DEPTH);
-	rs2::colorizer color_map;
+static rs2::align align_to(RS2_STREAM_DEPTH);
+static rs2::colorizer color_map;
 
 #if ARCH == 1
 GPIOClass::GPIOClass()
@@ -182,7 +190,7 @@ public:
 	rs2::frameset frames;
 	long frame_count;
 
-    void enable_device(std::string& opt, std::string& filename)
+    void enable_device(std::string& op, std::string& filename)
     {
 		std::string str ("0");
         std::lock_guard<std::mutex> lock(_mutex);
@@ -191,7 +199,7 @@ public:
 		filename+=".bag";	/* TODO: to add durability of record to file_name */
 		// Create a shared pointer to a pipeline
 
-		if (opt.compare("p")) {								// not "p"
+		if (op.compare("p")) {								// not "p"
 			// Start streaming with default configuration
 			pipe.start();
 
@@ -201,7 +209,7 @@ public:
 			pipe.stop();
 		}
 		rs2::config c;
-		if (!opt.compare("r")) {							// is "r"
+		if (!op.compare("r")) {							// is "r"
 			c.enable_stream(RS2_STREAM_DEPTH, -1, DEPTH_RES_WIDTH, DEPTH_RES_HEIGTH,
 				RS2_FORMAT_Z16, FRAME_RATE);
 			c.enable_stream(RS2_STREAM_COLOR, -1, COLOR_RES_WIDTH, COLOR_RES_HEIGTH,
@@ -216,15 +224,41 @@ public:
 			c.enable_device_from_file(filename);
 		// Start the pipeline with the configuration
         rs2::pipeline_profile profile = pipe.start(c);
-		if (!opt.compare("r")) {
-			std::ifstream t("SRC_DIR/default+.json");
-			std::string str((std::istreambuf_iterator<char>(t)),std::istreambuf_iterator<char>());
+		if (!op.compare("r")) {
+			/* doc/rs400/rs400_advanced_mode.html */
 			rs400::advanced_mode dev = profile.get_device();
-			dev.load_json(str);
+			if (dev.is<rs400::advanced_mode>()) {
+				auto advanced_mode_dev = dev.as<rs400::advanced_mode>();
+				// Check if advanced-mode is enabled
+				if (!advanced_mode_dev.is_enabled()) {
+					// Enable advanced-mode
+					dbg ("%s","Enable advanced-mode");
+					advanced_mode_dev.toggle_advanced_mode(true);
+				} else {
+					dbg ("%s","advanced-mode is enabled");
+					std::string FN;
+					if (json == '\0')
+						FN = DEFAULT_JSON;
+					else
+						FN = file_json;
+					dbg ("FN=%s",FN.c_str());
+					int f = open (FN.c_str(),O_RDONLY);
+					if (f < 0) {
+						printf("Error opening file! %d\n",errno);
+						exit(1);
+					}
+					char raw_data_buffer [8192];
+					size_t raw_data_size = read (f, raw_data_buffer,sizeof(raw_data_buffer));
+					std::string str ((const char*)raw_data_buffer, raw_data_size);
+					dev.load_json(str);
+				}
+			} else
+			    printf ("ERROR: %s\n","Current device doesn't support advanced-mode!");
+#endif
 		}
 		// Hold it internally
 
-		if (!opt.compare("p")) {							// not "p"
+		if (!op.compare("p")) {							// not "p"
 			_devices.emplace(str, view_port{ {},{},{}, pipe, profile });
 		}
 	}
@@ -298,7 +332,7 @@ public:
 				for (int i = 0; i < frames.size(); i++) {
 					rs2::frame new_frame = frames[i];
 					int stream_id = new_frame.get_profile().unique_id();
-					view.second.frames_per_stream[stream_id] = view.second.colorize_frame(new_frame);
+					view.second.frames_per_stream[stream_id] = view.second.colorize_frame.process(new_frame);
 				}
 				return true;
 		}
@@ -337,7 +371,7 @@ public:
 				{
 					rs2::frame new_frame = frames[i];
 					int stream_id = new_frame.get_profile().unique_id();
-					view.second.frames_per_stream[stream_id] = view.second.colorize_frame(new_frame);
+					view.second.frames_per_stream[stream_id] = view.second.colorize_frame.process(new_frame);
 				}
 			}
 		}
@@ -396,21 +430,48 @@ HERE: to include post-processing
 		return EXIT_FAILURE;
 	}
 
-	std::string opt;
-	opt += (char)getopt(argc, argv, "r::p::");
-	std::string filename = argv[1];
+	std::string op;
+	std::string filename;
+	char action = '\0';
 
-	if ((opt.compare("r")) && (opt.compare("p")))
-		usage(pname);
-	else {
-		if (strlen((const char*)&optarg) != 0) {
-			dbg ("optarg=%s",optarg);
+	while ((op = (char)getopt(argc, argv, "r::p::j::") != -1) {
+		dbg ("optarg=%s",optarg);
+
+		if (strlen((const char*)&optarg) == 0) {
+			usage(pname);
+			return EXIT_FAILURE;
+		}
+
+		switch (op.data()[0]) {
+		case 'r':
+			if (action != '\0') {
+				printf ("one of 'r' and 'p' options can appear\n");
+				usage(pname);
+				return EXIT_FAILURE;
+			}
+			action = op;
 			filename = optarg;
-		} else
-			filename = "a";
+			break;
+		case 'p':
+			if (action != '\0') {
+				printf ("one of 'r' and 'p' options can appear\n");
+				usage(pname);
+				return EXIT_FAILURE;
+			}
+			action = op;
+			filename = optarg;
+			break;
+		case 'j':
+			json = op;
+			file_json = optarg;
+			break;
+		default:
+			usage(pname);
+			return EXIT_FAILURE;
+		}
 	}
 
-	connected_devices.enable_device(opt, filename);
+	connected_devices.enable_device(action, filename);
 
 	struct timeval tv;
 	int ret = gettimeofday(&tv, NULL);
@@ -420,7 +481,7 @@ HERE: to include post-processing
 	rs2::playback playback = device.as<rs2::playback>();
 	int seek_pos;
 
-	if (!opt.compare("p")) {	// play recorded file
+	if (!action.compare("p")) {	// play recorded file
 		int64_t playback_total_duration = playback.get_duration().count();
 		std::string total_time = pretty_time(std::chrono::nanoseconds(playback_total_duration));
 #if ARCH == 1
