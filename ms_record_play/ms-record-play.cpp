@@ -190,7 +190,7 @@ public:
 	rs2::frameset frames;
 	long frame_count;
 
-    void enable_device(std::string& op, std::string& filename)
+    void enable_device(unsigned char op, std::string& filename)
     {
 		std::string str ("0");
         std::lock_guard<std::mutex> lock(_mutex);
@@ -199,7 +199,8 @@ public:
 		filename+=".bag";	/* TODO: to add durability of record to file_name */
 		// Create a shared pointer to a pipeline
 
-		if (op.compare("p")) {								// not "p"
+#if 0
+		if (op == 'p') {								// not "p"
 			// Start streaming with default configuration
 			pipe.start();
 
@@ -208,8 +209,9 @@ public:
 			// Create a pipeline from the given device
 			pipe.stop();
 		}
+#endif
 		rs2::config c;
-		if (!op.compare("r")) {							// is "r"
+		if (op = 'r') {							// is "r"
 			c.enable_stream(RS2_STREAM_DEPTH, -1, DEPTH_RES_WIDTH, DEPTH_RES_HEIGTH,
 				RS2_FORMAT_Z16, FRAME_RATE);
 			c.enable_stream(RS2_STREAM_COLOR, -1, COLOR_RES_WIDTH, COLOR_RES_HEIGTH,
@@ -224,7 +226,7 @@ public:
 			c.enable_device_from_file(filename);
 		// Start the pipeline with the configuration
         rs2::pipeline_profile profile = pipe.start(c);
-		if (!op.compare("r")) {
+		if (op == 'r') {
 			/* doc/rs400/rs400_advanced_mode.html */
 			rs400::advanced_mode dev = profile.get_device();
 			if (dev.is<rs400::advanced_mode>()) {
@@ -254,11 +256,10 @@ public:
 				}
 			} else
 			    printf ("ERROR: %s\n","Current device doesn't support advanced-mode!");
-#endif
 		}
 		// Hold it internally
 
-		if (!op.compare("p")) {							// not "p"
+		if (op == 'p') {							// not "p"
 			_devices.emplace(str, view_port{ {},{},{}, pipe, profile });
 		}
 	}
@@ -430,11 +431,11 @@ HERE: to include post-processing
 		return EXIT_FAILURE;
 	}
 
-	std::string op;
+	unsigned char op;
 	std::string filename;
 	char action = '\0';
 
-	while ((op = (char)getopt(argc, argv, "r::p::j::") != -1) {
+	while ((op = (char)getopt(argc, argv, "r::p::j::")) != -1) {
 		dbg ("optarg=%s",optarg);
 
 		if (strlen((const char*)&optarg) == 0) {
@@ -442,7 +443,7 @@ HERE: to include post-processing
 			return EXIT_FAILURE;
 		}
 
-		switch (op.data()[0]) {
+		switch (op) {
 		case 'r':
 			if (action != '\0') {
 				printf ("one of 'r' and 'p' options can appear\n");
@@ -481,7 +482,7 @@ HERE: to include post-processing
 	rs2::playback playback = device.as<rs2::playback>();
 	int seek_pos;
 
-	if (!action.compare("p")) {	// play recorded file
+	if (action == 'p') {	// play recorded file
 		int64_t playback_total_duration = playback.get_duration().count();
 		std::string total_time = pretty_time(std::chrono::nanoseconds(playback_total_duration));
 #if ARCH == 1
