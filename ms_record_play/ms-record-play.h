@@ -10,7 +10,7 @@
 #define COLOR_RES_WIDTH		640
 #define COLOR_RES_HEIGTH	480
 
-#define FRAME_RATE	6
+#define FRAME_RATE	15
 #else
 #define DEPTH_RES_WIDTH		1280
 #define DEPTH_RES_HEIGTH	720
