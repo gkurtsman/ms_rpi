@@ -67,9 +67,9 @@ static void usage (std::string& prog_name)
 	std::size_t found = prog_name.find_last_of("/\\");
 	std::string fn = prog_name.substr(found+1,1000);
 	printf ("usage: %s <arg>\n",fn.c_str());
-	printf ("       arg is {-r,-p} [<file name>] [j file name] - either (record to: '-r')\n");
+	printf ("       arg is {-r,-p} [<file name>] [-j file name] - either (record to: '-r')\n");
 	printf ("       or (play from: '-w') file 'file name'.\n");
-	printf ("       j file name - optional file .json with preset values");
+	printf ("       j file name - optional file .json with preset values\n");
 }
  
 static rs2::align align_to(RS2_STREAM_DEPTH);
@@ -196,7 +196,7 @@ public:
         std::lock_guard<std::mutex> lock(_mutex);
 		show = true;
 		frame_count = 0;
-		filename+=".bag";	/* TODO: to add durability of record to file_name */
+//		filename+=".bag";	/* TODO: to add durability of record to file_name */
 		// Create a shared pointer to a pipeline
 
 #if 0
@@ -211,7 +211,7 @@ public:
 		}
 #endif
 		rs2::config c;
-		if (op = 'r') {							// is "r"
+		if (op == 'r') {							// is "r"
 			c.enable_stream(RS2_STREAM_DEPTH, -1, DEPTH_RES_WIDTH, DEPTH_RES_HEIGTH,
 				RS2_FORMAT_Z16, FRAME_RATE);
 			c.enable_stream(RS2_STREAM_COLOR, -1, COLOR_RES_WIDTH, COLOR_RES_HEIGTH,
@@ -244,6 +244,7 @@ public:
 					else
 						FN = file_json;
 					dbg ("FN=%s",FN.c_str());
+#if 0
 					int f = open (FN.c_str(),O_RDONLY);
 					if (f < 0) {
 						printf("Error opening file! %d\n",errno);
@@ -252,6 +253,10 @@ public:
 					char raw_data_buffer [8192];
 					size_t raw_data_size = read (f, raw_data_buffer,sizeof(raw_data_buffer));
 					std::string str ((const char*)raw_data_buffer, raw_data_size);
+#else
+					std::ifstream t(FN);
+					std::string str((std::istreambuf_iterator<char>(t)),std::istreambuf_iterator<char>());
+#endif
 					dev.load_json(str);
 				}
 			} else
@@ -431,7 +436,7 @@ HERE: to include post-processing
 		return EXIT_FAILURE;
 	}
 
-	unsigned char op;
+	char op;
 	std::string filename;
 	char action = '\0';
 
@@ -463,8 +468,10 @@ HERE: to include post-processing
 			filename = optarg;
 			break;
 		case 'j':
-			json = op;
-			file_json = optarg;
+			if (action != 'p') {
+				json = op;
+				file_json = optarg;
+			}
 			break;
 		default:
 			usage(pname);
