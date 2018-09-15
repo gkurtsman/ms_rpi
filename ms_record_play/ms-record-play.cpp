@@ -538,9 +538,11 @@ HERE: to include post-processing
 				connected_devices.pipe.stop();
 				break;
 			}
+#if 1
 			std::getline(std::cin, line);
 			if (line.c_str()[0] == 's')
 				break;
+#endif
 			usleep(50000);
 		}
 #else
