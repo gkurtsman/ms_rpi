@@ -338,7 +338,7 @@ public:
 				for (int i = 0; i < frames.size(); i++) {
 					rs2::frame new_frame = frames[i];
 					int stream_id = new_frame.get_profile().unique_id();
-					view.second.frames_per_stream[stream_id] = view.second.colorize_frame.process(new_frame);
+					view.second.frames_per_stream[stream_id] = view.second.colorize_frame(new_frame);
 				}
 				return true;
 		}
@@ -377,7 +377,7 @@ public:
 				{
 					rs2::frame new_frame = frames[i];
 					int stream_id = new_frame.get_profile().unique_id();
-					view.second.frames_per_stream[stream_id] = view.second.colorize_frame.process(new_frame);
+					view.second.frames_per_stream[stream_id] = view.second.colorize_frame(new_frame);
 				}
 			}
 		}
