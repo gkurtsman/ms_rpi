@@ -531,6 +531,7 @@ HERE: to include post-processing
 		std::string line;
 
 		while (1) {
+#if 1
 			struct timeval tv;
 			ret = gettimeofday(&tv, NULL);
 			time_t end_sec = tv.tv_sec;
@@ -538,12 +539,14 @@ HERE: to include post-processing
 				connected_devices.pipe.stop();
 				break;
 			}
-#if 1
-			std::getline(std::cin, line);
-			if (line.c_str()[0] == 's')
-				break;
-#endif
 			usleep(50000);
+#else
+			std::getline(std::cin, line);
+			if (line.c_str()[0] == 's') {
+				connected_devices.pipe.stop();
+				break;
+			}
+#endif
 		}
 #else
 		printf ("to stop push button\n"); 
