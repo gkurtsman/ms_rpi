@@ -15,6 +15,8 @@
 #include "imgui_impl_glfw.h"
 #include <chrono>
 
+#define WDT
+#undef WDT
 // Includes for time display
 #include <sstream>
 #include <iostream>
@@ -29,7 +31,9 @@
 #include <sys/stat.h>
 #include <fcntl.h>
 #include <sys/ioctl.h>
+#ifdef WDT
 #include <linux/watchdog.h>
+#endif
 #include <errno.h>
 
 #include <sys/time.h>
@@ -72,8 +76,10 @@ static void usage (std::string& prog_name)
 	printf ("       j file name - optional file .json with preset values\n");
 }
  
-static rs2::align align_to(RS2_STREAM_DEPTH);
-static rs2::colorizer color_map;
+	rs2::align align_to(RS2_STREAM_COLOR);
+//	rs2::align align_to(RS2_STREAM_INFRARED);
+//	rs2::align align_to(RS2_STREAM_DEPTH);
+	rs2::colorizer color_map;
 
 #if ARCH == 1
 GPIOClass::GPIOClass()
@@ -172,6 +178,68 @@ std::string GPIOClass::get_gpionum(){
 }
 #endif
 
+using pixel = std::pair<int, int>;
+
+// Toggle helper class will be used to render the coordinate button
+struct toggle
+{
+    toggle() : x(0.f), y(0.f) {}
+    toggle(float x, float y)
+        : x(std::min(std::max(x, 0.f), 1.f)),
+          y(std::min(std::max(y, 0.f), 1.f))
+    {}
+
+    // Move from [0,1] space to pixel space of specific frame
+    pixel get_pixel(rs2::depth_frame frame) const
+    {
+        int px = x * frame.get_width();
+        int py = y * frame.get_height();
+        return{ px, py };
+    }
+
+    void render(const window& app)
+    {
+        // Render a circle
+        const float r = 10;
+        const float segments = 16;
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_ONE_MINUS_DST_COLOR, GL_ONE_MINUS_SRC_COLOR);
+        glColor3f(0.f, 1.0f, 0.0f);
+        glLineWidth(2);
+        glBegin(GL_LINE_STRIP);
+        for (auto i = 0; i <= segments; i++)
+        {
+            auto t = 2 * M_PI * float(i) / segments;
+            glVertex2f(x * app.width()  + cos(t) * r,
+                       y * app.height() + sin(t) * r);
+        }
+        glEnd();
+        glDisable(GL_BLEND);
+        glColor3f(1.f, 1.f, 1.f);
+    }
+
+    // This helper function is used to find the button
+    // closest to the mouse cursor
+    // Since we are only comparing this distance, sqrt can be safely skipped
+    float dist_2d(const toggle& other) const
+    {
+        return pow(x - other.x, 2) + pow(y - other.y, 2);
+    }
+
+    float x;
+    float y;
+    bool selected = false;
+};
+
+// Application state shared between the main-thread and GLFW events
+struct state
+{
+    bool mouse_down = false;
+    toggle button;
+};
+
+	state app_state;
+
 class device_container
 {
     // Helper struct per pipeline
@@ -200,7 +268,7 @@ public:
 		// Create a shared pointer to a pipeline
 
 #if 0
-		if (op == 'p') {								// not "p"
+		if (op == 'p') {
 			// Start streaming with default configuration
 			pipe.start();
 
@@ -216,10 +284,9 @@ public:
 				RS2_FORMAT_Z16, FRAME_RATE);
 			c.enable_stream(RS2_STREAM_COLOR, -1, COLOR_RES_WIDTH, COLOR_RES_HEIGTH,
 				RS2_FORMAT_RGB8, FRAME_RATE);
-#if 0
+#if ARCH == 0
 			c.enable_stream(RS2_STREAM_INFRARED, -1, COLOR_RES_WIDTH, COLOR_RES_HEIGTH,
 				RS2_FORMAT_Y8, FRAME_RATE);
-			c.enable_stream(RS2_STREAM_INFRARED,1);
 #endif
 			c.enable_record_to_file(filename);
 		} else
@@ -264,7 +331,7 @@ public:
 		}
 		// Hold it internally
 
-		if (op == 'p') {							// not "p"
+		if (op == 'p') {
 			_devices.emplace(str, view_port{ {},{},{}, pipe, profile });
 		}
 	}
@@ -276,8 +343,7 @@ public:
         auto itr = _devices.begin();
         while(itr != _devices.end())
         {
-            if (info.was_removed(itr->second.profile.get_device()))
-            {
+            if (info.was_removed(itr->second.profile.get_device())) {
                 itr = _devices.erase(itr);
             }
             else
@@ -325,7 +391,7 @@ public:
 //					return false;
 				frame_count++;
 				// TODO: postprocessing ??:
-//				frames = align_to.process(frames);
+				frames = align_to.process(frames);
 				rs2::frame depth = frames.get_depth_frame();
 				/* determinating width and height for information aim */
 				if (show) {
@@ -385,6 +451,7 @@ public:
 
 	void render_textures(int cols, int rows, float view_width, float view_height)
     {
+		// Define application state and position the ruler buttons
         std::lock_guard<std::mutex> lock(_mutex);
         int stream_no = 0;
         for (auto&& view : _devices)
@@ -429,14 +496,16 @@ HERE: to include post-processing
 	GPIOClass* run_led = new GPIOClass(RUN_LED);
 	GPIOClass* stop_button = new GPIOClass(STOP_BUTTON);
 #endif
+#ifdef WDT
 	time_t wdt_mark;
+#endif
 
 	if (argc < 2) {
 		usage (pname);
 		return EXIT_FAILURE;
 	}
 
-	char op;
+	signed char op;
 	std::string filename;
 	char action = '\0';
 
@@ -518,6 +587,15 @@ HERE: to include post-processing
 				float view_height = (app.height() / rows);
 
 				connected_devices.render_textures(cols, rows, view_width, view_height);
+				float b_x = 0.45f;
+				float b_y = 0.5f;
+				for (int i=0; i<rows; i++)
+				for (int j=0; j<cols; j++) {
+					float bviewer_x = 1.f / cols * j + b_x / cols;
+					float bviewer_y = 1 / rows * i + b_y / rows;
+					app_state.button = { bviewer_x, bviewer_y };
+					app_state.button.render(app);
+				}
 			}
 		}
 		printf ("frame count = %ld\n",connected_devices.frame_count);
@@ -556,6 +634,7 @@ HERE: to include post-processing
 		stop_button->setdir_gpio("in");
 		run_led->setdir_gpio("out");
 		run_led->setval_gpio("1");
+#ifdef WDT
 		wdt_mark = begin_sec;
 		int watchdog_fd = open("/dev/watchdog", O_WRONLY);
 
@@ -569,6 +648,7 @@ HERE: to include post-processing
 			std::cerr << "cannot set wdt period" << "\n";
 			return EXIT_FAILURE;
 		}
+#endif
 
 		while(1) {
 #if 0
@@ -585,22 +665,26 @@ HERE: to include post-processing
 			if (end_sec - begin_sec > MAX_RECORD_TIME) {
 				break;
 			}
+#ifdef WDT
 			if (end_sec - wdt_mark > WDT_PERIOD / 5) {
 				wdt_mark = end_sec;
 				if (write(watchdog_fd, "\0", 1) < 0)
 					std::cerr << "cannot ping WDT" << "\n";
 			}
+#endif
 		}
 //		connected_devices.pipe.stop();
 		stop_button->unexport_gpio();
 		run_led->unexport_gpio();
 		delete stop_button;
 		delete run_led;
+#ifdef WDT
 		/* watchtog stopping:
 		if (write(watchdog_fd, "V", 1) < 0)
 			std::cerr << "cannot stop WDT" << "\n";
 		*/
 		close(watchdog_fd);
+#endif
 #endif
 	}
 //	connected_devices.~device_container();
