@@ -77,6 +77,7 @@ while ms-record-play -r$BAG_DIR_NAME/$FL.bag -j$PROG_DIR/advanced_mode.json 1>> 
 echo "ms-record-play ret int="$? >> $LOG_F
 
 sleep 12
+sync
 echo "df second" >> $LOG_F
 df $DEV_DISK >> $LOG_F
 
