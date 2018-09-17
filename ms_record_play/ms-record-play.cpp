@@ -17,6 +17,7 @@
 #include <sstream>
 #include <iostream>
 #include <fstream>
+#include <istream>
 #include <iomanip>
 #include <unistd.h>
 #include <sys/types.h>
@@ -541,9 +542,11 @@ HERE: to include post-processing
 				connected_devices.pipe.stop();
 				break;
 			}
-			std::getline(std::cin, line);
-			if (line.c_str()[0] == 's')
+#if 0
+				std::getline(std::cin, line);
+				if (line.c_str()[0] == 's')
 				break;
+#endif
 			usleep(50000);
 		}
 #else
