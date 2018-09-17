@@ -606,7 +606,6 @@ HERE: to include post-processing
 		int ret = gettimeofday(&tv, NULL);
 		time_t begin_sec = tv.tv_sec;
 #if ARCH == 0
-		printf ("to stop print symbol 's' and <enter>\n");
 		std::string line;
 
 		while (1) {
@@ -616,13 +615,17 @@ HERE: to include post-processing
 			time_t end_sec = tv.tv_sec;
 			if (end_sec - begin_sec > MAX_RECORD_TIME) {
 				connected_devices.pipe.stop();
+				usleep(50000);
+				connected_devices.pipe.start();
+				usleep(50000);
 				break;
 			}
-			usleep(50000);
 #else
+			printf ("to stop print symbol 's' and <enter>\n");
 			std::getline(std::cin, line);
 			if (line.c_str()[0] == 's') {
 				connected_devices.pipe.stop();
+				usleep(50000);
 				break;
 			}
 #endif

@@ -5,6 +5,7 @@ echo "=======================================================" >> $LOG_F
 NUM_FL=/var/opt/order.txt
 RB_COUNTER=/var/opt/rb.txt
 DEV_DISK=/dev/sdc1
+PROG_DIR=/home/gkurtsman/Develop/mine/ms/ms_rpi/ms_record_play
 
 function fname_create
 {
@@ -71,10 +72,11 @@ else
 	echo "$RB" > $RB_COUNTER
 fi
 fname_create
-while ms-record-play -r$BAG_DIR_NAME/$FL.bag 1>> $LOG_F 2>&1; do
+while ms-record-play -r$BAG_DIR_NAME/$FL.bag -j$PROG_DIR/advanced_mode.json 1>> $LOG_F 2>&1; do
 echo "ms-record-play ret int="$? >> $LOG_F
 
 sleep 12
+sync
 echo "df second" >> $LOG_F
 df $DEV_DISK >> $LOG_F
 

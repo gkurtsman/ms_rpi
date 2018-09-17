@@ -6,6 +6,7 @@ NUM_FL=/var/opt/order.txt
 RB_COUNTER=/var/opt/rb.txt
 DEV_DISK=/dev/sda1
 LED_GPIO=27
+PROG_DIR=/home/bor/Develop/ms_record/ms_up/ms_record_play
 
 function fname_create
 {
@@ -72,7 +73,7 @@ else
 	echo "$RB" > $RB_COUNTER
 fi
 fname_create
-while ms-record-play -r$BAG_DIR_NAME/$FL.bag 1>> $LOG_F 2>&1; do
+while ms-record-play -r$BAG_DIR_NAME/$FL.bag -j$PROG_DIR/advanced_mode.json 1>> $LOG_F 2>&1; do
 echo "ms-record-play ret int="$? >> $LOG_F
 
 sleep 12
