@@ -68,7 +68,7 @@ else
 	echo "$RB" > $RB_COUNTER
 fi
 fname_create
-while ms-record-play -r$BAG_DIR_NAME/$FL 1>> $LOG_F 2>&1; do
+while ms-record-play -r$BAG_DIR_NAME/$FL.bag 1>> $LOG_F 2>&1; do
 echo "ms-record-play ret int="$? >> $LOG_F
 
 sleep 11

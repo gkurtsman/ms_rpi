@@ -22,6 +22,7 @@
 #include <iostream>
 #include <fstream>
 #include <streambuf>
+#include <istream>
 #include <iomanip>
 #include <sys/types.h>
 #include <sys/stat.h>

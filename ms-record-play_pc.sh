@@ -1,27 +1,102 @@
 #!/bin/bash
+
+LOG_F=$HOME/Desktop/ms-record-play.log.txt
+echo "=======================================================" >> $LOG_F
+NUM_FL=/var/opt/order.txt
+RB_COUNTER=/var/opt/rb.txt
+DEV_DISK=/dev/sdc1
+
+function fname_create
+{
+	LAST=(`cat $NUM_FL`)
+	LAST=$(($LAST+$ONE))
+	echo "$LAST" > $NUM_FL
+	FL=video_$LAST
+}
+
+function disk_space
+{
+#	US1=`df $DEV_DISK | sed '/Filesystem/d' | awk {'print $5'} | cut -d% -f1`
+	US1=`df $DEV_DISK | sed '/Filesystem/d' | awk {'print $4'}`
+	declare -i UI1=$US1
+	declare -i LIM1=1048576
+	echo "UI1="$UI1 ",LIM1="$LIM1 >> $LOG_F
+	if [ $US1 -lt $LIM1 ]; then
+		echo "disk_space ret=1" >> $LOG_F
+		exit 1
+	fi
+	echo "disk_space ret=0" >> $LOG_F
+	return 0
+}
+
 ONE=1
 if [ -z $1 ]
 then
 	BAG_DIR_NAME=/mnt/bigflash
 else
-	BAG_DIR_NAME = $1
+	echo "Parm 1="$1 >> $LOG_F
+	BAG_DIR_NAME=$1
 fi
-BASE_BAG_DIR=(`basename BAG_DIR_NAME`)
-function fname_create
-{
-	LAST=(`cat /var/opt/order.txt`)
-	LAST=$(($LAST+$ONE))
-	echo "LAST="$LAST
-	echo "$LAST" > /var/opt/order.txt
-	FL=video_$LAST
-}
-if [ ! -e /var/opt/rb.txt ];
+sleep 2
+umount $DEV_DISK
+BASE_BAG_DIR=(`basename $DEV_DISK`)
+mount | grep $BASE_BAG_DIR >> $LOG_F
+if [ $? != 0 ]; then
+	mount $DEV_DISK $BAG_DIR_NAME 2>> $LOG_F
+	sleep 2
+	if [ $? != 0 ]; then
+		mount $DEV_DISK $BAG_DIR_NAME 2>> $LOG_F
+		sleep 2
+		if [ $? != 0 ]; then
+			echo "cannot mount $BAG_DIR_NAME" >> $LOG_F
+#			systemctl reboot
+			exit
+		fi
+	fi
+fi
+
+disk_space;
+if [ $? != 0 ] ; then
+	exit 1 ;
+fi
+echo "df first" >> $LOG_F
+df $DEV_DISK >> $LOG_F
+
+if [ ! -e $RB_COUNTER ];
 then
-	echo "0" > /var/opt/rb.txt
+	echo "0" > $RB_COUNTER
 else
-	RB=(`cat /var/opt/rb.txt`)
+	RB=(`cat $RB_COUNTER`)
 	RB=$(($RB + $ONE))
-	echo "$RB" > /var/opt/rb.txt
+	echo "$RB" > $RB_COUNTER
 fi
 fname_create
-while ms-record-play -r$BAG_DIR_NAME/$FL; do fname_create; done
+while ms-record-play -r$BAG_DIR_NAME/$FL.bag 1>> $LOG_F 2>&1; do
+echo "ms-record-play ret int="$? >> $LOG_F
+
+sleep 12
+echo "df second" >> $LOG_F
+df $DEV_DISK >> $LOG_F
+
+disk_space;
+if [ $? != 0 ] ; then
+	echo "disk overloaded" >> $LOG_F
+	echo "ms-record-play_rpi.sh, disk overloaded"
+	exit 1
+fi
+
+# vcgencmd measure_temp > /tmp/temperature.txt;
+# TMPR=(`cat /tmp/temperature.txt`)
+# TMPR=$(echo "$TMPR" | cut -f 1 -d "'")
+# TMPR=$(echo "$TMPR" | cut -f 2 -d "=")
+# TMPR=$(echo "$TMPR" | cut -f 1 -d ".")
+# declare -i TMPRI=$TMPR
+# declare -i LIM_TMPR=90
+# if [ $TMPRI -gt $LIM_TMPR ]; then
+#	echo "temp is high" >> $LOG_F
+# fi
+
+fname_create;
+done
+echo "ms-record-play ret ext="$? >> $LOG_F
+df $DEV_DISK >> $LOG_F
