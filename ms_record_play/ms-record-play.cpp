@@ -616,8 +616,8 @@ HERE: to include post-processing
 			if (end_sec - begin_sec > MAX_RECORD_TIME) {
 				connected_devices.pipe.stop();
 				usleep(50000);
-				connected_devices.pipe.start();
-				usleep(50000);
+//				connected_devices.pipe.start();
+//				usleep(50000);
 				break;
 			}
 #else
