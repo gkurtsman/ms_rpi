@@ -297,6 +297,7 @@ public:
 		if (op == 'r') {
 			/* doc/rs400/rs400_advanced_mode.html */
 			rs400::advanced_mode dev = profile.get_device();
+#if 0
 			if (dev.is<rs400::advanced_mode>()) {
 				auto advanced_mode_dev = dev.as<rs400::advanced_mode>();
 				// Check if advanced-mode is enabled
@@ -329,6 +330,7 @@ public:
 				}
 			} else
 			    printf ("ERROR: %s\n","Current device doesn't support advanced-mode!");
+#endif
 		}
 		// Hold it internally
 
@@ -405,7 +407,8 @@ public:
 				for (int i = 0; i < frames.size(); i++) {
 					rs2::frame new_frame = frames[i];
 					int stream_id = new_frame.get_profile().unique_id();
-					view.second.frames_per_stream[stream_id] = view.second.colorize_frame(new_frame);
+					view.second.frames_per_stream[stream_id] =
+						view.second.colorize_frame.process(new_frame);
 				}
 				return true;
 		}
@@ -444,7 +447,8 @@ public:
 				{
 					rs2::frame new_frame = frames[i];
 					int stream_id = new_frame.get_profile().unique_id();
-					view.second.frames_per_stream[stream_id] = view.second.colorize_frame(new_frame);
+					view.second.frames_per_stream[stream_id] =
+						view.second.colorize_frame.process(new_frame);
 				}
 			}
 		}

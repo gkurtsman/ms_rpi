@@ -9,7 +9,7 @@ LIBREALSENSE_3PARTY := $(LIBREALSENSE_TREE)/build/examples/record-playback/CMake
 
 MCFLAGS := -I $(LIBREALSENSE_EXAMPLES) -I $(LIBREALSENSE_EXAMPLES)/../third-party/imgui
 MCFLAGS := -I $(LIBREALSENSE_SRC) -I $(LIBREALSENSE_IMGUI)
-MCFLAGS += -std=c++11 -DARCH=$(ARCH) -O0 -g -ggdb
+MCFLAGS += -std=c++11 -DARCH=$(ARCH) -O2 # 0 -g -ggdb
 
 LDFLAGS := -L /usr/local/lib -L /usr/lib/arm-linux-gnueabihf/ -l realsense2
 LDFLAGS += -l GL -l GLU -l glfw
