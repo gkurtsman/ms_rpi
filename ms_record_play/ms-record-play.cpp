@@ -10,7 +10,7 @@
 //#include <api.h>
 #include <librealsense2/rs_device.h>
 #include <librealsense2/rs_types.h>
-
+#include <librealsense2/hpp/rs_types.hpp>
 #include <imgui.h>
 #include "imgui_impl_glfw.h"
 #include <chrono>
@@ -265,20 +265,6 @@ public:
         std::lock_guard<std::mutex> lock(_mutex);
 		show = true;
 		frame_count = 0;
-//		filename+=".bag";	/* TODO: to add durability of record to file_name */
-		// Create a shared pointer to a pipeline
-
-#if 0
-		if (op == 'p') {
-			// Start streaming with default configuration
-			pipe.start();
-
-			// Initialize a shared pointer to a device with the current device on the pipeline
-			rs2::device device = pipe.get_active_profile().get_device();
-			// Create a pipeline from the given device
-			pipe.stop();
-		}
-#endif
 		rs2::config c;
 		if (op == 'r') {							// is "r"
 			c.enable_stream(RS2_STREAM_DEPTH, -1, DEPTH_RES_WIDTH, DEPTH_RES_HEIGTH,
@@ -398,16 +384,21 @@ public:
 				if (show) {
 					rs2_intrinsics intr =
 						depth.get_profile().as<rs2::video_stream_profile>().get_intrinsics();
-					printf ("picture widts = %d, height = %d, rate = %d\n",
+					printf ("picture width = %d, height = %d, rate = %d\n",
 						intr.width, intr.height, FRAME_RATE);
 					show = false;
 				}
 				for (int i = 0; i < frames.size(); i++) {
 					rs2::frame new_frame = frames[i];
 					int stream_id = new_frame.get_profile().unique_id();
+#if ARCH == 0
+					view.second.frames_per_stream[stream_id] = view.second.colorize_frame.process(new_frame);
+#else
 					view.second.frames_per_stream[stream_id] = view.second.colorize_frame(new_frame);
+#endif
 				}
 				return true;
+//			}
 		}
 	}
 
@@ -444,7 +435,11 @@ public:
 				{
 					rs2::frame new_frame = frames[i];
 					int stream_id = new_frame.get_profile().unique_id();
+#if ARCH==1
 					view.second.frames_per_stream[stream_id] = view.second.colorize_frame(new_frame);
+#else
+					view.second.frames_per_stream[stream_id] = view.second.colorize_frame.process(new_frame);
+#endif
 				}
 			}
 		}
@@ -605,30 +600,64 @@ HERE: to include post-processing
 		struct timeval tv;
 		int ret = gettimeofday(&tv, NULL);
 		time_t begin_sec = tv.tv_sec;
-#if ARCH == 0
-		std::string line;
-
-		while (1) {
-#if 1
-			struct timeval tv;
-			ret = gettimeofday(&tv, NULL);
-			time_t end_sec = tv.tv_sec;
-			if (end_sec - begin_sec > MAX_RECORD_TIME) {
-				connected_devices.pipe.stop();
-				usleep(50000);
-//				connected_devices.pipe.start();
-//				usleep(50000);
-				break;
-			}
-#else
-			printf ("to stop print symbol 's' and <enter>\n");
-			std::getline(std::cin, line);
-			if (line.c_str()[0] == 's') {
-				connected_devices.pipe.stop();
-				usleep(50000);
-				break;
-			}
+#if 0
+			if (sensor.is<rs2::roi_sensor>()) {
+				dbg("%s","roi is checked");
+				if (!sensor_name.compare("Stereo Module")) {
+					sensor.as<rs2::roi_sensor>().set_region_of_interest(roi);
+				} else
+					printf ("stereo sensor isn't found\n");
+			} else 
+				dbg("%s","roi isn't checked");
 #endif
+	}
+#if ARCH == 0
+	std::string line;
+	bool roi_flag = true;
+
+	while (1) {
+#if 1
+		struct timeval tv;
+		ret = gettimeofday(&tv, NULL);
+		time_t end_sec = tv.tv_sec;
+		if (end_sec - begin_sec > MAX_RECORD_TIME) {
+			connected_devices.pipe.stop();
+			usleep(50000);
+//			connected_devices.pipe.start();
+//			usleep(50000);
+			break;
+		}
+#else
+		printf ("to stop print symbol 's' and <enter>\n");
+		std::getline(std::cin, line);
+		if (line.c_str()[0] == 's') {
+			connected_devices.pipe.stop();
+			usleep(50000);
+			break;
+		}
+#endif
+		for (rs2::sensor& sensor : device.query_sensors()) {
+			std::string sensor_name = sensor.get_info(RS2_CAMERA_INFO_NAME);
+			if ((end_sec - begin_sec > 5) && roi_flag) {
+				roi_flag = false;
+				if (!sensor_name.compare("Stereo Module")) {
+					std::cout << "Sensor name is " << sensor_name << "\n";
+					if (sensor.is<rs2::roi_sensor>()) {
+						dbg ("%s","is roi sensor");
+						rs2::roi_sensor roi_s(sensor);
+						rs2::region_of_interest roi;
+						roi.min_x=200;
+						roi.min_y=180;
+						roi.max_x=440;
+						roi.max_y=300;
+						rs2_error* e = nullptr;
+
+//						rs2_set_region_of_interest((const rs2_sensor*)&sensor, 200, 180, 440, 300, &e);
+						sensor.as<rs2::roi_sensor>().set_region_of_interest(roi);
+					} else
+						dbg ("%s","is not roi sensor");
+				}
+			}
 		}
 #else
 		printf ("to stop push button\n"); 
