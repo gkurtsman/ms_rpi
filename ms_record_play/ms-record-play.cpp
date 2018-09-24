@@ -604,8 +604,7 @@ HERE: to include post-processing
 		struct timeval tv;
 		int ret = gettimeofday(&tv, NULL);
 		time_t begin_sec = tv.tv_sec;
-#if ARCH == 0
-		std::string line;
+
 		for (rs2::sensor& sensor : device.query_sensors()) {
 			std::string sensor_name = sensor.get_info(RS2_CAMERA_INFO_NAME);
 			if (!sensor_name.compare("Stereo Module")) {
@@ -625,6 +624,8 @@ HERE: to include post-processing
 					dbg ("%s","is not roi sensor");
 			}
 		}
+#if ARCH == 0
+		std::string line;
 
 		while (1) {
 #if 1
