@@ -72,6 +72,7 @@ fname_create
 while ms-record-play -r$BAG_DIR_NAME/$FL.bag -j$PROG_DIR/advanced_mode.json 1>>$LOG_F 2>&1; do
 echo "ms-record-play ret int="$? >> $LOG_F
 
+sync
 sleep 11
 
 disk_space;

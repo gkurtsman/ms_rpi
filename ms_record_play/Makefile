@@ -19,6 +19,7 @@ LDFLAGS += -l GL -l GLU -l glfw
 LDFLAGS += $(LIBREALSENSE_3PARTY)/imgui/imgui.cpp.o
 LDFLAGS += $(LIBREALSENSE_3PARTY)/imgui/imgui_draw.cpp.o $(LIBREALSENSE_3PARTY)/imgui/imgui_impl_glfw.cpp.o
 
+
 all: ms-recofd-play
 
 ms-recofd-play: ms-record-play.cpp ms-record-play.h
