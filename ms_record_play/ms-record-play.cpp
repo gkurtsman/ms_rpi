@@ -578,8 +578,8 @@ HERE: to include post-processing
 				draw_text(int(std::max(0.f, (app.width() / 2) - no_camera_message.length() * 3)),
 				int(app.height() / 2), no_camera_message.c_str());
 			} else {
-        		    	float2 location = { app.width() / 4, 4 * app.height() / 5 + 110 };
-//		            	draw_seek_bar(playback , &seek_pos, location, app.width() / 2);
+            	float2 location = { app.width() / 4, 4 * app.height() / 5 + 110 };
+//            	draw_seek_bar(playback , &seek_pos, location, app.width() / 2);
 				int cols = int(std::ceil(std::sqrt(total_number_of_streams)));
 				int rows = int(std::ceil(total_number_of_streams / static_cast<float>(cols)));
 
@@ -604,66 +604,48 @@ HERE: to include post-processing
 		struct timeval tv;
 		int ret = gettimeofday(&tv, NULL);
 		time_t begin_sec = tv.tv_sec;
-#if 0
-			if (sensor.is<rs2::roi_sensor>()) {
-				dbg("%s","roi is checked");
-				if (!sensor_name.compare("Stereo Module")) {
-					sensor.as<rs2::roi_sensor>().set_region_of_interest(roi);
-				} else
-					printf ("stereo sensor isn't found\n");
-			} else 
-				dbg("%s","roi isn't checked");
-#endif
-	}
 #if ARCH == 0
-	std::string line;
-	bool roi_flag = true;
-
-	while (1) {
-#if 1
-		struct timeval tv;
-		ret = gettimeofday(&tv, NULL);
-		time_t end_sec = tv.tv_sec;
-		if (end_sec - begin_sec > MAX_RECORD_TIME) {
-			connected_devices.pipe.stop();
-			usleep(50000);
-//			connected_devices.pipe.start();
-//			usleep(50000);
-			break;
-		}
-#else
-		printf ("to stop print symbol 's' and <enter>\n");
-		std::getline(std::cin, line);
-		if (line.c_str()[0] == 's') {
-			connected_devices.pipe.stop();
-			usleep(50000);
-			break;
-		}
-#endif
+		std::string line;
 		for (rs2::sensor& sensor : device.query_sensors()) {
 			std::string sensor_name = sensor.get_info(RS2_CAMERA_INFO_NAME);
-			if ((end_sec - begin_sec > 5) && roi_flag) {
-				roi_flag = false;
-				if (!sensor_name.compare("Stereo Module")) {
-					std::cout << "Sensor name is " << sensor_name << "\n";
-					if (sensor.is<rs2::roi_sensor>()) {
-						dbg ("%s","is roi sensor");
-						rs2::roi_sensor roi_s(sensor);
-						rs2::region_of_interest roi;
-						roi.min_x=200;
-						roi.min_y=180;
-						roi.max_x=440;
-						roi.max_y=300;
-						rs2_error* e = nullptr;
-
-//						rs2_set_region_of_interest((const rs2_sensor*)&sensor, 200, 180, 440, 300, &e);
-						sensor.as<rs2::roi_sensor>().set_region_of_interest(roi);
-					} else
-						dbg ("%s","is not roi sensor");
-				}
+			if (!sensor_name.compare("Stereo Module")) {
+				std::cout << "Sensor name is " << sensor_name << "\n";
+				if (sensor.is<rs2::roi_sensor>()) {
+					dbg ("%s","is roi sensor");
+					rs2::roi_sensor roi_s(sensor);
+					rs2::region_of_interest roi;
+					roi.min_x=200;
+					roi.min_y=180;
+					roi.max_x=440;
+					roi.max_y=300;
+					rs2_error* e = nullptr;
+//					rs2_set_region_of_interest((const rs2_sensor*)&sensor, 200, 180, 440, 300, &e);
+				sensor.as<rs2::roi_sensor>().set_region_of_interest(roi);
+				} else
+					dbg ("%s","is not roi sensor");
 			}
 		}
-	}
+
+		while (1) {
+#if 1
+			struct timeval tv;
+			ret = gettimeofday(&tv, NULL);
+			time_t end_sec = tv.tv_sec;
+			if (end_sec - begin_sec > MAX_RECORD_TIME) {
+				connected_devices.pipe.stop();
+				usleep(50000);
+				break;
+			}
+#else
+			printf ("to stop print symbol 's' and <enter>\n");
+			std::getline(std::cin, line);
+			if (line.c_str()[0] == 's') {
+				connected_devices.pipe.stop();
+				usleep(50000);
+				break;
+			}
+#endif
+		}
 #else
 		printf ("to stop push button\n"); 
 		stop_button->export_gpio();
@@ -724,6 +706,7 @@ HERE: to include post-processing
 		close(watchdog_fd);
 #endif
 #endif
+	}
 //	connected_devices.~device_container();
 	return EXIT_SUCCESS;
 #if ARCH==1

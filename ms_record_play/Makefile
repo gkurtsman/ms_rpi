@@ -10,8 +10,7 @@ LIBREALSENSE_COMMON := $(LIBREALSENSE_TREE)/common
 
 MCFLAGS := -I $(LIBREALSENSE_EXAMPLES) -I $(LIBREALSENSE_EXAMPLES)/../third-party/imgui
 MCFLAGS := -I $(LIBREALSENSE_SRC) -I $(LIBREALSENSE_IMGUI) -I $(LIBREALSENSE_COMMON)
-MCFLAGS += -std=c++11 -DARCH=$(ARCH) -O2
-# -O0 -g -ggdb
+MCFLAGS += -std=c++11 -DARCH=$(ARCH) -O0 -g -ggdb
 # MCFLAGS += -DWDT
 
 LDFLAGS := -L /usr/local/lib -L /usr/lib/arm-linux-gnueabihf/ -l realsense2
