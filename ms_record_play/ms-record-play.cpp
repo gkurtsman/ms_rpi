@@ -578,8 +578,8 @@ HERE: to include post-processing
 				draw_text(int(std::max(0.f, (app.width() / 2) - no_camera_message.length() * 3)),
 				int(app.height() / 2), no_camera_message.c_str());
 			} else {
-            	float2 location = { app.width() / 4, 4 * app.height() / 5 + 110 };
-//            	draw_seek_bar(playback , &seek_pos, location, app.width() / 2);
+        		    	float2 location = { app.width() / 4, 4 * app.height() / 5 + 110 };
+//		            	draw_seek_bar(playback , &seek_pos, location, app.width() / 2);
 				int cols = int(std::ceil(std::sqrt(total_number_of_streams)));
 				int rows = int(std::ceil(total_number_of_streams / static_cast<float>(cols)));
 
@@ -663,6 +663,7 @@ HERE: to include post-processing
 				}
 			}
 		}
+	}
 #else
 		printf ("to stop push button\n"); 
 		stop_button->export_gpio();
@@ -723,7 +724,6 @@ HERE: to include post-processing
 		close(watchdog_fd);
 #endif
 #endif
-	}
 //	connected_devices.~device_container();
 	return EXIT_SUCCESS;
 #if ARCH==1
