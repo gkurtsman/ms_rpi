@@ -15,8 +15,6 @@
 #include "imgui_impl_glfw.h"
 #include <chrono>
 
-#define WDT
-#undef WDT
 // Includes for time display
 #include <sstream>
 #include <iostream>
@@ -407,8 +405,13 @@ public:
 				for (int i = 0; i < frames.size(); i++) {
 					rs2::frame new_frame = frames[i];
 					int stream_id = new_frame.get_profile().unique_id();
+#if ARCH == 0
 					view.second.frames_per_stream[stream_id] =
 						view.second.colorize_frame.process(new_frame);
+#else
+					view.second.frames_per_stream[stream_id] =
+						view.second.colorize_frame(new_frame);
+#endif
 				}
 				return true;
 		}
@@ -447,8 +450,13 @@ public:
 				{
 					rs2::frame new_frame = frames[i];
 					int stream_id = new_frame.get_profile().unique_id();
+#if ARCH == 0
 					view.second.frames_per_stream[stream_id] =
 						view.second.colorize_frame.process(new_frame);
+#else
+					view.second.frames_per_stream[stream_id] =
+						view.second.colorize_frame(new_frame);
+#endif
 				}
 			}
 		}
@@ -500,9 +508,9 @@ HERE: to include post-processing
 	std::string inputstate;
 	GPIOClass* run_led = new GPIOClass(RUN_LED);
 	GPIOClass* stop_button = new GPIOClass(STOP_BUTTON);
-#endif
 #ifdef WDT
 	time_t wdt_mark;
+#endif
 #endif
 
 	if (argc < 2) {
