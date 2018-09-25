@@ -14,7 +14,6 @@
 +	2.1. to investigate stability on PC with short and long USB cable
 +	2.2. to make conditional compilation for watchdog
 3. for UP
-	3.1. to try disk with camera
-	3.2. to investigate watchdog implementation
++	3.1. to try disk with camera
 4. Python
 +	4.1. SB's program and realsense implementation
