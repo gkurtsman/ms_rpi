@@ -12,15 +12,23 @@
 #include <sstream>
 #include <iostream>
 #include <iomanip>
-
+#include <limits.h>
+#include <unistd.h>
 
 // Helper function for dispaying time conveniently
 std::string pretty_time(std::chrono::nanoseconds duration);
 // Helper function for rendering a seek bar
 void draw_seek_bar(rs2::playback& playback, int* seek_pos, float2& location, float width);
+static void usage (std::string& prog_name)
+{
+    std::size_t found = prog_name.find_last_of("/\\");
+    std::string fn = prog_name.substr(found+1,1000);
+    printf ("usage: %s -f<file name> [-n<frame number>]\n",fn.c_str());
+}
 
 int main(int argc, char * argv[]) try
 {
+	std::string pname (argv[0]);
 	if (argc < 2) {
 		usage (pname);
 		return EXIT_FAILURE;
@@ -30,8 +38,8 @@ int main(int argc, char * argv[]) try
 	std::string filename;
 	int frameN = INT_MAX;
 
-	while ((op = (char)getopt(argc, argv, "r::p::j::")) != -1) {
-		dbg ("optarg=%s",optarg);
+	while ((op = (char)getopt(argc, argv, "f::n::")) != -1) {
+		printf ("optarg=%s\n",optarg);
 
 		if (strlen((const char*)&optarg) == 0) {
 			usage(pname);
@@ -72,6 +80,15 @@ int main(int argc, char * argv[]) try
 
     // Create a variable to control the seek bar
     int seek_pos;
+	pipe = std::make_shared<rs2::pipeline>();
+	rs2::config cfg;
+	cfg.enable_device_from_file(filename);
+	pipe->start(cfg); //File will be opened in read mode at this point
+
+	rs2::device device = pipe->get_active_profile().get_device();
+
+	// If device is playing a recording, we allow pause and stop
+	rs2::playback playback = device.as<rs2::playback>();
 
     // While application is running
     while(app) {
@@ -95,18 +112,14 @@ int main(int argc, char * argv[]) try
         ImGui::PushStyleColor(ImGuiCol_ButtonActive, { 36 / 255.f, 44 / 255.f, 51 / 255.f, 1 });
         ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 12);
 
-		pipe = std::make_shared<rs2::pipeline>();
-		rs2::config cfg;
-		cfg.enable_device_from_file(filename);
-		pipe->start(cfg); //File will be opened in read mode at this point
-
-		device = pipe->get_active_profile().get_device();
-
-		// If device is playing a recording, we allow pause and stop
-		rs2::playback playback = device.as<rs2::playback>();
+#if 1
+		frames = pipe->wait_for_frames();
+		depth = color_map.process(frames.get_depth_frame());	/*	Find and colorize the
+#else
 		if (pipe->poll_for_frames(&frames))
 			depth = color_map.process(frames.get_depth_frame());	/*	Find and colorize the
 																		depth data for rendering */
+#endif
 		// Render a seek bar for the player
 		float2 location = { app.width() / 4, 4 * app.height() / 5 + 110 };
 		draw_seek_bar(playback , &seek_pos, location, app.width() / 2);
@@ -116,6 +129,12 @@ int main(int argc, char * argv[]) try
 			playback.pause();
 
         ImGui::SetCursorPos({ app.width() / 2 + 100, 4 * app.height() / 5 + 50 });
+		bool render_flag = true;
+		if (render_flag) {
+			render_flag = false;
+			depth_image.render(depth, { app.width() / 4, 0, 3 * app.width() /
+				5, 3 * app.height() / 5 + 50 });
+		}
 	}
 	ImGui::PopStyleColor(4);
 	ImGui::PopStyleVar();
