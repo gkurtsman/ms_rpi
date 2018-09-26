@@ -17,6 +17,7 @@
 
 // Helper function for dispaying time conveniently
 std::string pretty_time(std::chrono::nanoseconds duration);
+int frames_passed = 0;
 // Helper function for rendering a seek bar
 void draw_seek_bar(rs2::playback& playback, int* seek_pos, float2& location, float width);
 static void usage (std::string& prog_name)
@@ -89,8 +90,10 @@ int main(int argc, char * argv[]) try
 
 	// If device is playing a recording, we allow pause and stop
 	rs2::playback playback = device.as<rs2::playback>();
+	playback.set_real_time(true);
 
     // While application is running
+	bool pause_state = false;
     while(app) {
         // Flags for displaying ImGui window
         static const int flags = ImGuiWindowFlags_NoCollapse
@@ -112,38 +115,42 @@ int main(int argc, char * argv[]) try
         ImGui::PushStyleColor(ImGuiCol_ButtonActive, { 36 / 255.f, 44 / 255.f, 51 / 255.f, 1 });
         ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 12);
 
-#if 1
+		device.as<rs2::playback>();
+#if 0
 		frames = pipe->wait_for_frames();
-		depth = color_map.process(frames.get_depth_frame());	/*	Find and colorize the
+		depth = color_map.process(frames.get_depth_frame());
 #else
-		if (pipe->poll_for_frames(&frames))
-			depth = color_map.process(frames.get_depth_frame());	/*	Find and colorize the
-																		depth data for rendering */
+		if (pipe->poll_for_frames(&frames)) {
+			depth = color_map.process(frames.get_depth_frame());	//	Find and colorize the
+			frames_passed++;
+		}															//	depth data for rendering
 #endif
 		// Render a seek bar for the player
 		float2 location = { app.width() / 4, 4 * app.height() / 5 + 110 };
 		draw_seek_bar(playback , &seek_pos, location, app.width() / 2);
 
 		ImGui::SetCursorPos({ app.width() / 2, 4 * app.height() / 5 + 50 });
-		if (ImGui::Button(" pause\nplaying", { 50, 50 }))
-			playback.pause();
+		if ((ImGui::Button(" pause\nresume", { 50, 50 })) ||
+			 (frames_passed == frameN)) {
+			if (pause_state) {
+				pause_state = false;
+				playback.resume();
+			} else {
+				pause_state = true;
+				playback.pause();
+			}
+		}
 
         ImGui::SetCursorPos({ app.width() / 2 + 100, 4 * app.height() / 5 + 50 });
-		bool render_flag = true;
-		if (render_flag) {
-			render_flag = false;
-			depth_image.render(depth, { app.width() / 4, 0, 3 * app.width() /
-				5, 3 * app.height() / 5 + 50 });
-		}
+		ImGui::PopStyleColor(4);
+		ImGui::PopStyleVar();
+
+		ImGui::End();
+		ImGui::Render();
+
+		// Render depth frames from the default configuration, the recorder or the playback
+		depth_image.render(depth, { app.width() / 4, 0, 3 * app.width() / 5, 3 * app.height() / 5 + 50 });
 	}
-	ImGui::PopStyleColor(4);
-	ImGui::PopStyleVar();
-
-	ImGui::End();
-	ImGui::Render();
-
-	// Render depth frames from the default configuration, the recorder or the playback
-	depth_image.render(depth, { app.width() / 4, 0, 3 * app.width() / 5, 3 * app.height() / 5 + 50 });
 	pipe->stop();
 	return EXIT_SUCCESS;
 }
@@ -199,7 +206,9 @@ void draw_seek_bar(rs2::playback& playback, int* seek_pos, float2& location, flo
 			playback.seek(std::chrono::duration_cast<std::chrono::nanoseconds>(seek_time));
 		}
 	}
-	std::string time_elapsed = pretty_time(std::chrono::nanoseconds(progress));
+	char frames_elapsed[256];
+	sprintf (frames_elapsed,"%d", frames_passed);
+	std::string time_elapsed = pretty_time(std::chrono::nanoseconds(progress)) + " " + frames_elapsed;
 	ImGui::SetCursorPos({ location.x + width + 10, location.y });
 	ImGui::Text("%s", time_elapsed.c_str());
 	ImGui::PopStyleVar();
