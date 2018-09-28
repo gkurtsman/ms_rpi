@@ -24,8 +24,10 @@ static void usage (std::string& prog_name)
 {
     std::size_t found = prog_name.find_last_of("/\\");
     std::string fn = prog_name.substr(found+1,1000);
-    printf ("usage: %s -f<file name> [-n<frame number>]\n",fn.c_str());
+    printf ("usage: %s -f<file name> [-n<frame time>]\n",fn.c_str());
 }
+
+static int tm_ms = 0;
 
 int main(int argc, char * argv[]) try
 {
@@ -37,7 +39,7 @@ int main(int argc, char * argv[]) try
 
 	signed char op;
 	std::string filename;
-	int frameN = INT_MAX;
+	int frame_t = 0;
 
 	while ((op = (char)getopt(argc, argv, "f::n::")) != -1) {
 		printf ("optarg=%s\n",optarg);
@@ -52,7 +54,7 @@ int main(int argc, char * argv[]) try
 			filename = optarg;
 			break;
 		case 'n':
-			frameN = atoi(optarg);
+			frame_t = atoi(optarg);
 			break;
 		default:
 			usage(pname);
@@ -129,7 +131,7 @@ int main(int argc, char * argv[]) try
 				frames_passed++;
 				prev_pos = progress;
 			} else
-			if (progress < prev_pos)
+			if (progress / 1000000 > frame_t)
 				playback.pause();
 		}															//	depth data for rendering
 #endif
@@ -143,9 +145,6 @@ int main(int argc, char * argv[]) try
 				playback.resume();
 			else
 				playback.pause();
-		}
-		if (frames_passed == frameN) {
-			playback.pause();
 		}
         ImGui::SetCursorPos({ app.width() / 2 + 100, 4 * app.height() / 5 + 50 });
 		ImGui::PopStyleColor(4);
