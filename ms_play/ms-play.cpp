@@ -94,6 +94,8 @@ int main(int argc, char * argv[]) try
 
     // While application is running
 	bool pause_state = false;
+	int64_t playback_total_duration = playback.get_duration().count();
+	auto prev_pos = playback.get_position();
     while(app) {
         // Flags for displaying ImGui window
         static const int flags = ImGuiWindowFlags_NoCollapse
@@ -122,7 +124,13 @@ int main(int argc, char * argv[]) try
 #else
 		if (pipe->poll_for_frames(&frames)) {
 			depth = color_map.process(frames.get_depth_frame());	//	Find and colorize the
-			frames_passed++;
+			auto progress = playback.get_position();
+			if (progress > prev_pos) {
+				frames_passed++;
+				prev_pos = progress;
+			} else
+			if (progress < prev_pos)
+				playback.pause();
 		}															//	depth data for rendering
 #endif
 		// Render a seek bar for the player
@@ -130,17 +138,15 @@ int main(int argc, char * argv[]) try
 		draw_seek_bar(playback , &seek_pos, location, app.width() / 2);
 
 		ImGui::SetCursorPos({ app.width() / 2, 4 * app.height() / 5 + 50 });
-		if ((ImGui::Button(" pause\nresume", { 50, 50 })) ||
-			 (frames_passed == frameN)) {
-			if (pause_state) {
-				pause_state = false;
+		if (ImGui::Button(" pause\nresume", { 50, 50 })) {
+			if (playback.current_status() == RS2_PLAYBACK_STATUS_PAUSED)
 				playback.resume();
-			} else {
-				pause_state = true;
+			else
 				playback.pause();
-			}
 		}
-
+		if (frames_passed == frameN) {
+			playback.pause();
+		}
         ImGui::SetCursorPos({ app.width() / 2 + 100, 4 * app.height() / 5 + 50 });
 		ImGui::PopStyleColor(4);
 		ImGui::PopStyleVar();
@@ -208,7 +214,16 @@ void draw_seek_bar(rs2::playback& playback, int* seek_pos, float2& location, flo
 	}
 	char frames_elapsed[256];
 	sprintf (frames_elapsed,"%d", frames_passed);
+#if 0
 	std::string time_elapsed = pretty_time(std::chrono::nanoseconds(progress)) + " " + frames_elapsed;
+#else
+	int tm_ms = std::chrono::milliseconds(progress).count() / 1000000;
+	char tm_elapsed[4];
+	sprintf (tm_elapsed, "%4d", tm_ms);
+	std::string time_elapsed = tm_elapsed;
+	time_elapsed += "ms ";
+	time_elapsed += frames_elapsed;
+#endif
 	ImGui::SetCursorPos({ location.x + width + 10, location.y });
 	ImGui::Text("%s", time_elapsed.c_str());
 	ImGui::PopStyleVar();
