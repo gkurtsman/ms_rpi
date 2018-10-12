@@ -42,12 +42,13 @@ fi
 BASE_BAG_DIR=(`basename $BAG_DIR_NAME`)
 mount | grep $BASE_BAG_DIR >> $LOG_F
 if [ $? != 0 ]; then
+	sleep 2
 	mount $DEV_DISK $BAG_DIR_NAME 2>> $LOG_F
 	if [ $? != 0 ]; then
+		sleep 2
 		mount $DEV_DISK $BAG_DIR_NAME 2>> $LOG_F
 		if [ $? != 0 ]; then
 			echo "cannot mount $BAG_DIR_NAME" >> $LOG_F
-			systemctl reboot
 			exit
 		fi
 	fi
