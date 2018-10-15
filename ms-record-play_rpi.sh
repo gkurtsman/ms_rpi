@@ -7,13 +7,14 @@ RB_COUNTER=/var/opt/rb.txt
 DEV_DISK=/dev/sda1
 LED_GPIO=27
 PROG_DIR=/home/bor/Develop/ms_rpi/ms_record_play
+declare RB
 
 function fname_create
 {
 	LAST=(`cat $NUM_FL`)
 	LAST=$(($LAST+$ONE))
 	echo "$LAST" > $NUM_FL
-	FL=video_$LAST
+	FL=video_$LAST_RB
 }
 
 function disk_space
