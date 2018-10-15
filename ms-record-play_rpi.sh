@@ -14,7 +14,7 @@ function fname_create
 	LAST=(`cat $NUM_FL`)
 	LAST=$(($LAST+$ONE))
 	echo "$LAST" > $NUM_FL
-	FL=video_$LAST_$RB
+	FL="video_$LAST"_$RB
 }
 
 function disk_space
