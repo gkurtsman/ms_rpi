@@ -44,17 +44,18 @@ int main(int argc, char * argv[]) try
 	while ((op = (char)getopt(argc, argv, "f::n::")) != -1) {
 		printf ("optarg=%s\n",optarg);
 
-		if (strlen((const char*)&optarg) == 0) {
-			usage(pname);
-			return EXIT_FAILURE;
-		}
-
 		switch (op) {
 		case 'f':
-			filename = optarg;
+			if (optarg)
+				filename = optarg;
+			else
+				filename = argv[optind];
 			break;
 		case 'n':
-			frame_t = atoi(optarg);
+			if (optarg)
+				frame_t = atoi(optarg);
+			else
+				frame_t = atoi(argv[optind]);
 			break;
 		default:
 			usage(pname);
@@ -92,7 +93,7 @@ int main(int argc, char * argv[]) try
 
 	// If device is playing a recording, we allow pause and stop
 	rs2::playback playback = device.as<rs2::playback>();
-	playback.set_real_time(true);
+	playback.set_real_time(false);
 
     // While application is running
 	bool pause_state = false;
