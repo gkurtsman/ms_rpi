@@ -281,7 +281,7 @@ public:
 		if (op == 'r') {
 			/* doc/rs400/rs400_advanced_mode.html */
 			rs400::advanced_mode dev = profile.get_device();
-#if 0
+#if 1
 			if (dev.is<rs400::advanced_mode>()) {
 				auto advanced_mode_dev = dev.as<rs400::advanced_mode>();
 				// Check if advanced-mode is enabled
@@ -525,7 +525,10 @@ HERE: to include post-processing
 				return EXIT_FAILURE;
 			}
 			action = op;
-			filename = optarg;
+			if (optarg)
+				filename = optarg;
+			else
+				filename = argv[optind];
 			break;
 		case 'p':
 			if (action != '\0') {
@@ -534,12 +537,18 @@ HERE: to include post-processing
 				return EXIT_FAILURE;
 			}
 			action = op;
-			filename = optarg;
+			if (optarg)
+				filename = optarg;
+			else
+				filename = argv[optind];
 			break;
 		case 'j':
 			if (action != 'p') {
 				json = op;
-				file_json = optarg;
+				if (optarg)
+					file_json = optarg;
+				else
+					file_json = argv[optind];
 			}
 			break;
 		default:
@@ -547,6 +556,36 @@ HERE: to include post-processing
 			return EXIT_FAILURE;
 		}
 	}
+#if ARCH == 1
+#ifdef WDT
+		int watchdog_fd = open("/dev/watchdog", O_WRONLY);
+
+		if (watchdog_fd == -1) {
+			std::cerr << "cannot open watchdog device" << "\n";
+			return EXIT_FAILURE;
+		}
+
+		int timeout = WDT_PERIOD;
+		if (ioctl(watchdog_fd, WDIOC_SETTIMEOUT, &timeout) < 0) {
+			std::cerr << "cannot set wdt period" << "\n";
+			return EXIT_FAILURE;
+		}
+		struct timeval tv_w;
+		gettimeofday(&tv_w,NULL);
+		time_t begin_sec_w = tv_w.tv_sec;
+		time_t end_sec_w = begin_sec_w;
+		if (write(watchdog_fd, "\0", 1) < 0)
+			printf ("cannot ping WDT\n");
+		while (end_sec_w - begin_sec_w) {
+			gettimeofday(&tv_w,NULL);
+			end_sec_w = tv_w.tv_sec;
+			time_t end_sec_w = begin_sec_w;
+			if (write(watchdog_fd, "\0", 1) < 0)
+				printf ("cannot ping WDT\n");
+			sleep(1);
+		}
+#endif	
+#endif /* ARCH == 1 */
 
 	connected_devices.enable_device(action, filename);
 
@@ -655,21 +694,6 @@ HERE: to include post-processing
 		stop_button->setdir_gpio("in");
 		run_led->setdir_gpio("out");
 		run_led->setval_gpio("1");
-#ifdef WDT
-		wdt_mark = begin_sec;
-		int watchdog_fd = open("/dev/watchdog", O_WRONLY);
-
-		if (watchdog_fd == -1) {
-			std::cerr << "cannot open watchdog device" << "\n";
-			return EXIT_FAILURE;
-		}
-
-		int timeout = WDT_PERIOD;
-		if (ioctl(watchdog_fd, WDIOC_SETTIMEOUT, &timeout) < 0) {
-			std::cerr << "cannot set wdt period" << "\n";
-			return EXIT_FAILURE;
-		}
-#endif
 
 		while(1) {
 #if 0
@@ -684,6 +708,7 @@ HERE: to include post-processing
 			ret = gettimeofday(&tv, NULL);
 			time_t end_sec = tv.tv_sec;
 			if (end_sec - begin_sec > MAX_RECORD_TIME) {
+				connected_devices.pipe.stop();
 				break;
 			}
 #ifdef WDT
