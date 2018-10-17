@@ -14,6 +14,7 @@
 	1.13. to set WDT definition
 	1.14. to unset DEBUG definition
 	1.15. to remove keys: -O0, -g, -ggdb from Makefile
+	1.16. scripts: to verify PATHes in env variables.
 
 Select an editor.  To change later, run 'select-editor'
 
