@@ -23,6 +23,7 @@
 
 #define FRAME_TIMEOUT 10000 // ms
 #define MAX_RECORD_TIME	60	// sec
+#define MAX_SYNC_TIME	15	//sec
 
 #define ARRAY_LN(arr) sizeof(arr)/sizeof(arr[0])
 

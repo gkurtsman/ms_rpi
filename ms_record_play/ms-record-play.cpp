@@ -576,13 +576,13 @@ HERE: to include post-processing
 		time_t end_sec_w = begin_sec_w;
 		if (write(watchdog_fd, "\0", 1) < 0)
 			printf ("cannot ping WDT\n");
-		while (end_sec_w - begin_sec_w) {
+		while ((end_sec_w - begin_sec_w) < MAX_SYNC_TIME) {
 			gettimeofday(&tv_w,NULL);
 			end_sec_w = tv_w.tv_sec;
 			time_t end_sec_w = begin_sec_w;
 			if (write(watchdog_fd, "\0", 1) < 0)
 				printf ("cannot ping WDT\n");
-			sleep(1);
+			sleep(2);
 		}
 #endif	
 #endif /* ARCH == 1 */
