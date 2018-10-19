@@ -512,11 +512,6 @@ HERE: to include post-processing
 	while ((op = (char)getopt(argc, argv, "r::p::j::")) != -1) {
 		dbg ("optarg=%s",optarg);
 
-		if (strlen((const char*)&optarg) == 0) {
-			usage(pname);
-			return EXIT_FAILURE;
-		}
-
 		switch (op) {
 		case 'r':
 			if (action != '\0') {
