@@ -32,6 +32,7 @@ function disk_space
 }
 
 ONE=1
+umount $DEV_DISK
 if [ -z $1 ]
 then
 	BAG_DIR_NAME=/mnt/bigflash
@@ -40,9 +41,8 @@ else
 	BAG_DIR_NAME=$1
 fi
 sleep 2
-umount $DEV_DISK
 BASE_BAG_DIR=(`basename $DEV_DISK`)
-mount | grep $DEV_DISK >> $LOG_F
+mount $DEV_DISK $BASE_BAG_DIR 2>> $LOG_F
 if [ $? != 0 ]; then
 	mount $DEV_DISK $BAG_DIR_NAME 2>> $LOG_F
 	sleep 2
