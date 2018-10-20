@@ -1,5 +1,5 @@
 # Makefile for ms-record-play build
-ARCH=1 #1 - arm, 0 - x86_64
+ARCH=1 #1 - arm, 0 - x86_64 desktop, 2 - x86_64 UP board
 LIBREALSENSE_TREE := $(HOME)/Develop/librealsense
 LIBREALSENSE_INCLUDES := $(LIBREALSENSE_TREE)/include
 LIBREALSENSE_EXAMPLES := $(LIBREALSENSE_TREE)/examples

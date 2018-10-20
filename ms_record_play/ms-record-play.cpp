@@ -391,7 +391,7 @@ public:
 				for (int i = 0; i < frames.size(); i++) {
 					rs2::frame new_frame = frames[i];
 					int stream_id = new_frame.get_profile().unique_id();
-#if ARCH == 0
+#if ARCH == 0 || ARCH == 2
 					view.second.frames_per_stream[stream_id] =
 						view.second.colorize_frame.process(new_frame);
 #else
@@ -437,7 +437,7 @@ public:
 				{
 					rs2::frame new_frame = frames[i];
 					int stream_id = new_frame.get_profile().unique_id();
-#if ARCH == 0
+#if ARCH == 0 || ARCH == 2
 					view.second.frames_per_stream[stream_id] =
 						view.second.colorize_frame.process(new_frame);
 #else
@@ -658,7 +658,7 @@ HERE: to include post-processing
 					dbg ("%s","is not roi sensor");
 			}
 		}
-#if ARCH == 0
+#if ARCH == 0 || ARCH == 2
 		std::string line;
 
 		while (1) {
