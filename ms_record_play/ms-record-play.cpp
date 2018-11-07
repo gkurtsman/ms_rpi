@@ -269,10 +269,10 @@ public:
 				RS2_FORMAT_Z16, FRAME_RATE);
 			c.enable_stream(RS2_STREAM_COLOR, -1, COLOR_RES_WIDTH, COLOR_RES_HEIGTH,
 				RS2_FORMAT_RGB8, FRAME_RATE);
-#if (ARCH == 0) || (ARCH == 2)
+// #if (ARCH == 0) || (ARCH == 2)
 			c.enable_stream(RS2_STREAM_INFRARED, -1, COLOR_RES_WIDTH, COLOR_RES_HEIGTH,
 				RS2_FORMAT_Y8, FRAME_RATE);
-#endif
+// #endif
 			c.enable_record_to_file(filename);
 		} else
 			c.enable_device_from_file(filename);
