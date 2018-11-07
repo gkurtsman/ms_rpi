@@ -6,7 +6,7 @@ NUM_FL=/var/opt/order.txt
 RB_COUNTER=/var/opt/rb.txt
 DEV_DISK=/dev/sda1
 LED_GPIO=27
-PROG_DIR=/home/bor/Develop/ms_record/ms_up/ms_record_play
+PROG_DIR=/home/bor/Develop/ms_record/ms_up_v0.8/ms_record_play
 
 function fname_create
 {

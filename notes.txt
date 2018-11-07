@@ -15,7 +15,29 @@
 	1.14. to unset DEBUG definition
 	1.15. to remove keys: -O0, -g, -ggdb from Makefile
 	1.16. scripts: to verify PATHes in env variables.
+	1.17. to verify version number in script for the board.
 
 Select an editor.  To change later, run 'select-editor'
 
-2. vcgencmd meawure_temp
+2. RPI temperature measurement:
+$		vcgencmd meawure_temp
+
+3. RPI uSD card copying:
+
+3.1. fdisk:
+
+Device     Boot  Start      End  Sectors  Size Id Type
+/dev/sdc1         2048   131071   129024   63M  c W95 FAT32 (LBA)
+/dev/sdc2       131072 62318591 62187520 29,7G 83 Linux
+
+3.2. PI_BOOT:
+$		sudo dd if=<path>/rpi_boot_512b.dd of=/dev/<dev_name> bs=512
+
+3.3. mkfs
+$		sudo mkfs -t ext4 -L PI_ROOT /dev/<dev_name>
+
+3.4. mount
+$		sudo mount /dev/<dev_name> /mnt/disk
+
+3.5. copy
+$		sudo cp -ax <path>/PI_ROOT/* /mnt/disk/
