@@ -681,7 +681,9 @@ HERE: to include post-processing
 		}
 #else
 		printf ("to stop push button\n"); 
+#ifdef WDT
 		wdt_mark = begin_sec;
+#endif
 		stop_button->export_gpio();
 		run_led->export_gpio();
 
