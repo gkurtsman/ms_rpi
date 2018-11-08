@@ -269,10 +269,8 @@ public:
 				RS2_FORMAT_Z16, FRAME_RATE);
 			c.enable_stream(RS2_STREAM_COLOR, -1, COLOR_RES_WIDTH, COLOR_RES_HEIGTH,
 				RS2_FORMAT_RGB8, FRAME_RATE);
-// #if (ARCH == 0) || (ARCH == 2)
 			c.enable_stream(RS2_STREAM_INFRARED, -1, COLOR_RES_WIDTH, COLOR_RES_HEIGTH,
 				RS2_FORMAT_Y8, FRAME_RATE);
-// #endif
 			c.enable_record_to_file(filename);
 		} else
 			c.enable_device_from_file(filename);
@@ -655,7 +653,7 @@ HERE: to include post-processing
 //					rs2_set_region_of_interest((const rs2_sensor*)&sensor, 200, 180, 440, 300, &e);
 				sensor.as<rs2::roi_sensor>().set_region_of_interest(roi);
 				} else
-					dbg ("%s","is not roi sensor");
+					printf ("%s\n","is not roi sensor");
 			}
 		}
 #if ARCH == 0 || ARCH == 2
@@ -683,6 +681,7 @@ HERE: to include post-processing
 		}
 #else
 		printf ("to stop push button\n"); 
+		wdt_mark = begin_sec;
 		stop_button->export_gpio();
 		run_led->export_gpio();
 
