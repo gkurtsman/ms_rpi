@@ -396,7 +396,7 @@ public:
 						view.second.colorize_frame.process(new_frame);
 #else
 					view.second.frames_per_stream[stream_id] =
-						view.second.colorize_frame(new_frame);
+						view.second.colorize_frame.process(new_frame);
 #endif
 				}
 				return true;
@@ -442,7 +442,7 @@ public:
 						view.second.colorize_frame.process(new_frame);
 #else
 					view.second.frames_per_stream[stream_id] =
-						view.second.colorize_frame(new_frame);
+						view.second.colorize_frame.process(new_frame);
 #endif
 				}
 			}
