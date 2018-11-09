@@ -12,7 +12,7 @@ MS_INCLUDES := ../include
 
 MCFLAGS := -I $(LIBREALSENSE_EXAMPLES) -I $(LIBREALSENSE_EXAMPLES)/../third-party/imgui
 MCFLAGS := -I $(LIBREALSENSE_SRC) -I $(LIBREALSENSE_IMGUI) -I $(LIBREALSENSE_COMMON)
-MCFLAGS += -I $(MS_INCLUDES) -std=c++11 -DARCH=$(ARCH) -O0 -g -ggdb3 #-O2
+MCFLAGS += -I $(MS_INCLUDES) -std=c++11 -DARCH=$(ARCH) -O2 #-O0 -g -ggdb3
 MCFLAGS += -DWDT
 
 LDFLAGS := -L /usr/local/lib -L /usr/lib/arm-linux-gnueabihf/ -l realsense2

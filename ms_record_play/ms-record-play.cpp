@@ -287,29 +287,28 @@ public:
 					// Enable advanced-mode
 					dbg ("%s","Enable advanced-mode");
 					advanced_mode_dev.toggle_advanced_mode(true);
-				} else {
-					dbg ("%s","advanced-mode is enabled");
-					std::string FN;
-					if (json == '\0')
-						FN = DEFAULT_JSON;
-					else
-						FN = file_json;
-					dbg ("FN=%s",FN.c_str());
+				};
+				dbg ("%s","advanced-mode is enabled");
+				std::string FN;
+				if (json == '\0')
+					FN = DEFAULT_JSON;
+				else
+					FN = file_json;
+				dbg ("FN=%s",FN.c_str());
 #if 0
-					int f = open (FN.c_str(),O_RDONLY);
-					if (f < 0) {
-						printf("Error opening file! %d\n",errno);
-						exit(1);
-					}
-					char raw_data_buffer [8192];
-					size_t raw_data_size = read (f, raw_data_buffer,sizeof(raw_data_buffer));
-					std::string str ((const char*)raw_data_buffer, raw_data_size);
-#else
-					std::ifstream t(FN);
-					std::string str((std::istreambuf_iterator<char>(t)),std::istreambuf_iterator<char>());
-#endif
-					dev.load_json(str);
+				int f = open (FN.c_str(),O_RDONLY);
+				if (f < 0) {
+					printf("Error opening file! %d\n",errno);
+					exit(1);
 				}
+				char raw_data_buffer [8192];
+				size_t raw_data_size = read (f, raw_data_buffer,sizeof(raw_data_buffer));
+				std::string str ((const char*)raw_data_buffer, raw_data_size);
+#else
+				std::ifstream t(FN);
+				std::string str((std::istreambuf_iterator<char>(t)),std::istreambuf_iterator<char>());
+#endif
+				dev.load_json(str);
 			} else
 			    printf ("ERROR: %s\n","Current device doesn't support advanced-mode!");
 #endif
