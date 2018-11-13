@@ -256,69 +256,81 @@ public:
 	rs2::pipeline pipe;
 	rs2::frameset frames;
 	long frame_count;
+	rs400::advanced_mode dev;
+	rs2::pipeline_profile profile;
 
     void enable_device(unsigned char op, std::string& filename)
     {
 		std::string str ("0");
         std::lock_guard<std::mutex> lock(_mutex);
-		show = true;
-		frame_count = 0;
-		rs2::config c;
-		if (op == 'r') {							// is "r"
-			c.enable_stream(RS2_STREAM_DEPTH, -1, DEPTH_RES_WIDTH, DEPTH_RES_HEIGTH,
-				RS2_FORMAT_Z16, FRAME_RATE);
-			c.enable_stream(RS2_STREAM_COLOR, -1, COLOR_RES_WIDTH, COLOR_RES_HEIGTH,
-				RS2_FORMAT_RGB8, FRAME_RATE);
-			c.enable_stream(RS2_STREAM_INFRARED, -1, COLOR_RES_WIDTH, COLOR_RES_HEIGTH,
-				RS2_FORMAT_Y8, FRAME_RATE);
-			c.enable_record_to_file(filename);
-		} else
-			c.enable_device_from_file(filename);
+	show = true;
+	frame_count = 0;
+	rs2::config c;
+	if (op == 'r') {							// is "r"
+		profile = pipe.start();
+		dev = profile.get_device();
+		if (dev.is<rs400::advanced_mode>()) {
+			auto advanced_mode_dev = dev.as<rs400::advanced_mode>();
+			if (advanced_mode_dev.is_enabled())
+				advanced_mode_dev.toggle_advanced_mode(false);
+		}
+		sleep (2);	/* some time is necessary to calm advanced mode frames;
+					 this fact is found during excercises with rs camera */
+		pipe.stop();		
+		c.enable_stream(RS2_STREAM_DEPTH, -1, DEPTH_RES_WIDTH, DEPTH_RES_HEIGTH,
+			RS2_FORMAT_Z16, FRAME_RATE);
+		c.enable_stream(RS2_STREAM_COLOR, -1, COLOR_RES_WIDTH, COLOR_RES_HEIGTH,
+			RS2_FORMAT_RGB8, FRAME_RATE);
+		c.enable_stream(RS2_STREAM_INFRARED, -1, COLOR_RES_WIDTH, COLOR_RES_HEIGTH,
+			RS2_FORMAT_Y8, FRAME_RATE);
+		c.enable_record_to_file(filename);
+	} else
+		c.enable_device_from_file(filename);
 		// Start the pipeline with the configuration
-        rs2::pipeline_profile profile = pipe.start(c);
-		if (op == 'r') {
-			/* doc/rs400/rs400_advanced_mode.html */
-			rs400::advanced_mode dev = profile.get_device();
+	profile = pipe.start(c);
+	if (op == 'r') {
+		/* doc/rs400/rs400_advanced_mode.html */
+		dev = profile.get_device();
 #if 1
-			if (dev.is<rs400::advanced_mode>()) {
-				auto advanced_mode_dev = dev.as<rs400::advanced_mode>();
-				// Check if advanced-mode is enabled
-				if (!advanced_mode_dev.is_enabled()) {
-					// Enable advanced-mode
-					dbg ("%s","Enable advanced-mode");
-					advanced_mode_dev.toggle_advanced_mode(true);
-				};
-				dbg ("%s","advanced-mode is enabled");
-				std::string FN;
-				if (json == '\0')
-					FN = DEFAULT_JSON;
-				else
-					FN = file_json;
-				dbg ("FN=%s",FN.c_str());
+		if (dev.is<rs400::advanced_mode>()) {
+			auto advanced_mode_dev = dev.as<rs400::advanced_mode>();
+			// Check if advanced-mode is enabled
+			if (!advanced_mode_dev.is_enabled()) {
+				// Enable advanced-mode
+				dbg ("%s","Enable advanced-mode");
+				advanced_mode_dev.toggle_advanced_mode(true);
+			};
+			dbg ("%s","advanced-mode is enabled");
+			std::string FN;
+			if (json == '\0')
+				FN = DEFAULT_JSON;
+			else
+				FN = file_json;
+			dbg ("FN=%s",FN.c_str());
 #if 0
-				int f = open (FN.c_str(),O_RDONLY);
-				if (f < 0) {
-					printf("Error opening file! %d\n",errno);
-					exit(1);
-				}
-				char raw_data_buffer [8192];
-				size_t raw_data_size = read (f, raw_data_buffer,sizeof(raw_data_buffer));
-				std::string str ((const char*)raw_data_buffer, raw_data_size);
+			int f = open (FN.c_str(),O_RDONLY);
+			if (f < 0) {
+				printf("Error opening file! %d\n",errno);
+				exit(1);
+			}
+			char raw_data_buffer [8192];
+			size_t raw_data_size = read (f, raw_data_buffer,sizeof(raw_data_buffer));
+			std::string str ((const char*)raw_data_buffer, raw_data_size);
 #else
-				std::ifstream t(FN);
-				std::string str((std::istreambuf_iterator<char>(t)),std::istreambuf_iterator<char>());
+			std::ifstream t(FN);
+			std::string str((std::istreambuf_iterator<char>(t)),std::istreambuf_iterator<char>());
 #endif
-				dev.load_json(str);
-			} else
-			    printf ("ERROR: %s\n","Current device doesn't support advanced-mode!");
+			dev.load_json(str);
+		} else
+		    printf ("ERROR: %s\n","Current device doesn't support advanced-mode!");
 #endif
-		}
-		// Hold it internally
-
-		if (op == 'p') {
-			_devices.emplace(str, view_port{ {},{},{}, pipe, profile });
-		}
 	}
+	// Hold it internally
+
+	if (op == 'p') {
+		_devices.emplace(str, view_port{ {},{},{}, pipe, profile });
+	}
+}
 
     void remove_devices(const rs2::event_information& info)
     {
