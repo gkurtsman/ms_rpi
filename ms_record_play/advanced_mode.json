@@ -69,9 +69,9 @@
     "param-regionshrinkv": "1",
     "param-robbinsmonrodecrement": "10",
     "param-robbinsmonroincrement": "10",
-    "param-rsmdiffthreshold": "4.53125",
+    "param-rsmdiffthreshold": "4",
     "param-rsmrauslodiffthreshold": "1",
-    "param-rsmremovethreshold": "0.321429",
+    "param-rsmremovethreshold": "0",
     "param-scanlineedgetaub": "72",
     "param-scanlineedgetaug": "72",
     "param-scanlineedgetaur": "72",
@@ -89,5 +89,6 @@
     "stream-depth-format": "Z16",
     "stream-fps": "15",
     "stream-height": "480",
+    "stream-ir-format": "Y8",
     "stream-width": "640"
 }
