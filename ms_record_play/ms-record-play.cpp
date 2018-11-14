@@ -71,8 +71,9 @@ static void usage (std::string& prog_name)
 	std::string fn = prog_name.substr(found+1,1000);
 	printf ("usage: %s <arg>\n",fn.c_str());
 	printf ("       arg is {-r,-p} [<file name>] [-j file name] - either (record to: '-r')\n");
-	printf ("       or (play from: '-w') file 'file name'.\n");
-	printf ("       j file name - optional file .json with preset values\n");
+	printf ("       or (play from: '-p') file 'file name'.\n");
+	printf ("       -j file name - optional file .json with preset values\n");
+	printf ("       -t time - recording time (sec)\n");
 }
  
 	rs2::align align_to(RS2_STREAM_COLOR);
@@ -301,7 +302,7 @@ public:
 			struct timeval tv_2;
 			gettimeofday(&tv_1, NULL);
 			gettimeofday(&tv_2, NULL);
-			while (tv_2.tv_sec - tv_1.tv_sec < 3) {
+			while (tv_2.tv_sec - tv_1.tv_sec < 2) {
 				for (auto&&view : _devices) {/* some time is necessary to calm
 								 advanced mode frames; this fact
 								 is found during excercises with rs camera*/
@@ -323,7 +324,7 @@ public:
 					advanced_mode_dev.toggle_advanced_mode(true);
 				}
 				dbg ("%s","advanced-mode is enabled");
-				sleep(5);
+				sleep(1);
 				std::string FN;
 				if (json == '\0')
 					FN = DEFAULT_JSON;
@@ -533,6 +534,7 @@ int main(int argc, char * argv[]) try
 	dec.set_option(RS2_OPTION_FILTER_MAGNITUDE, 2);
 HERE: to include post-processing
 */
+	time_t record_time = 0;
 
 	std::string pname (argv[0]);
     device_container connected_devices;
@@ -554,7 +556,7 @@ HERE: to include post-processing
 	std::string filename;
 	char action = '\0';
 
-	while ((op = (char)getopt(argc, argv, "r::p::j::")) != -1) {
+	while ((op = (char)getopt(argc, argv, "r::p::j::t::")) != -1) {
 		dbg ("optarg=%s",optarg);
 
 		switch (op) {
@@ -591,11 +593,19 @@ HERE: to include post-processing
 					file_json = argv[optind];
 			}
 			break;
+		case 't':
+			if (optarg)
+				record_time = atol(optarg);
+			else
+				record_time = atol(argv[optind]);
+			break;
 		default:
 			usage(pname);
 			return EXIT_FAILURE;
 		}
 	}
+	if (!record_time)
+		record_time = MAX_RECORD_TIME;
 #if ARCH == 1
 #ifdef WDT
 		int watchdog_fd = open("/dev/watchdog", O_WRONLY);
@@ -634,10 +644,10 @@ HERE: to include post-processing
 	time_t begin_sec = tv.tv_sec;
 	time_t end_sec = begin_sec;
 	rs2::device device = connected_devices.pipe.get_active_profile().get_device();
-	rs2::playback playback = device.as<rs2::playback>();
 	int seek_pos;
 
 	if (action == 'p') {	// play recorded file
+		rs2::playback playback = device.as<rs2::playback>();
 		int64_t playback_total_duration = playback.get_duration().count();
 		std::string total_time = pretty_time(std::chrono::nanoseconds(playback_total_duration));
 #if ARCH == 1
@@ -711,7 +721,7 @@ HERE: to include post-processing
 			struct timeval tv;
 			ret = gettimeofday(&tv, NULL);
 			time_t end_sec = tv.tv_sec;
-			if (end_sec - begin_sec > MAX_RECORD_TIME) {
+			if (end_sec - begin_sec > record_time) {
 				connected_devices.pipe.stop();
 				usleep(50000);
 				break;
@@ -790,11 +800,13 @@ button_exit:
 catch (const rs2::error & e)
 {
     std::cerr << "RealSense error calling " << e.get_failed_function() << "(" << e.get_failed_args() << "):\n    " << e.what() << std::endl;
+	dbg ("function : %s",__func__);
     return EXIT_FAILURE;
 }
 catch (const std::exception & e)
 {
     std::cerr << e.what() << std::endl;
+	dbg ("function : %s",__func__);
     return EXIT_FAILURE;
 }
 
