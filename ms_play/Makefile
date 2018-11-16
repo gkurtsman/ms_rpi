@@ -22,10 +22,13 @@ LDFLAGS += $(LIBREALSENSE_3PARTY)/imgui/imgui_draw.cpp.o $(LIBREALSENSE_3PARTY)/
 all: ms-play
 
 ms-play: ms-play.cpp $(MS_INCLUDES)/ms-play.h
-		g++ $(MCFLAGS) $@.cpp -o $@ $(LDFLAGS)
+		g++ $(MCFLAGS) -DINFR $@.cpp -o $@i $(LDFLAGS)
+		g++ $(MCFLAGS) -DDEPTH $@.cpp -o $@d $(LDFLAGS)
 
 clean:
-	rm -f ms-play *.ini
+	rm -f ms-playi ms-playd ms-play *.ini
 
-install: ms-play
-	cp ms-play /usr/local/bin
+install:
+	cp ms-playi /usr/local/bin/
+	cp ms-playd /usr/local/bin/
+

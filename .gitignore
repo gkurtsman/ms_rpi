@@ -1,7 +1,8 @@
 *.swp
 *.bag
 ms-record-play
-ms-play
+ms-playi
+ms-playd
 ms_ping_wdt
 *.ini
 cv

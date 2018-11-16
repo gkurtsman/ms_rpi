@@ -1,6 +1,9 @@
 // License: Apache 2.0. See LICENSE file in root directory.
 // Copyright(c) 2017 Intel Corporation. All Rights Reserved.
 
+#define DEBUG_MSR
+// #undef DEBUG_MSR
+
 #include <librealsense2/rs.hpp> // Include RealSense Cross Platform API
 #include "example.hpp"          // Include short list of convenience functions for rendering
 #include <chrono>
@@ -14,6 +17,7 @@
 #include <iomanip>
 #include <limits.h>
 #include <unistd.h>
+#include <debug.h>
 
 // Helper function for dispaying time conveniently
 std::string pretty_time(std::chrono::nanoseconds duration);
@@ -75,6 +79,9 @@ int main(int argc, char * argv[]) try
     // Declare frameset and frames which will hold the data from the camera
     rs2::frameset frames;
     rs2::frame depth;
+	rs2::frame infrared;
+	double tstampi;
+	double tstampd;
 
     // Declare depth colorizer for pretty visualization of depth data
     rs2::colorizer color_map;
@@ -93,7 +100,7 @@ int main(int argc, char * argv[]) try
 
 	// If device is playing a recording, we allow pause and stop
 	rs2::playback playback = device.as<rs2::playback>();
-	playback.set_real_time(false);
+	playback.set_real_time(true);
 
     // While application is running
 	bool pause_state = false;
@@ -126,7 +133,12 @@ int main(int argc, char * argv[]) try
 		depth = color_map.process(frames.get_depth_frame());
 #else
 		if (pipe->poll_for_frames(&frames)) {
-			depth = color_map.process(frames.get_depth_frame());	//	Find and colorize the
+			rs2::depth_frame df = frames.get_depth_frame();
+			depth = color_map.process(df);	//	Find and colorize the
+			tstampd = df.get_timestamp();
+			rs2::video_frame infr = frames.get_infrared_frame();
+			infrared = infr;
+			tstampi = infr.get_timestamp();
 			auto progress = playback.get_position();
 			if (progress > prev_pos) {
 				frames_passed++;
@@ -134,7 +146,7 @@ int main(int argc, char * argv[]) try
 			} else
 			if (progress / 1000000 > frame_t)
 				playback.pause();
-		}															//	depth data for rendering
+		}											//	depth data for rendering
 #endif
 		// Render a seek bar for the player
 		float2 location = { app.width() / 4, 4 * app.height() / 5 + 110 };
@@ -155,7 +167,12 @@ int main(int argc, char * argv[]) try
 		ImGui::Render();
 
 		// Render depth frames from the default configuration, the recorder or the playback
-		depth_image.render(depth, { app.width() / 4, 0, 3 * app.width() / 5, 3 * app.height() / 5 + 50 });
+#ifdef DEPTH
+		depth_image.render(depth, { app.width() / 8, 0, 3 * app.width() / 5, 3 * app.height() / 5 + 50 });
+#endif
+#ifdef INFR
+		depth_image.render(infrared, { app.width() / 2, 0, 3 * app.width() / 5, 3 * app.height() / 5 + 50 });
+#endif
 	}
 	pipe->stop();
 	return EXIT_SUCCESS;
