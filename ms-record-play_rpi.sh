@@ -1,7 +1,7 @@
 #!/bin/bash
 
 LOG_F=/home/bor/Desktop/ms-record-play.log.txt
-echo "=======================================================" >> $LOG_F
+echo "======================== RPI ===============================" >> $LOG_F
 date >> $LOG_F
 NUM_FL=/var/opt/order.txt
 RB_COUNTER=/var/opt/rb.txt
@@ -15,7 +15,7 @@ function fname_create
 	LAST=(`cat $NUM_FL`)
 	LAST=$(($LAST+$ONE))
 	echo "$LAST" > $NUM_FL
-	FL="video_$LAST"_$RB
+	FL="videoRPI_$LAST"_$RB
 }
 
 function disk_space

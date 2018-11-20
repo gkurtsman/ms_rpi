@@ -1,7 +1,8 @@
 #!/bin/bash
 
 LOG_F=$HOME/Desktop/ms-record-play.log.txt
-echo "=======================================================" >> $LOG_F
+echo "========================= PC ==============================" >> $LOG_F
+date >> $LOG_F
 NUM_FL=/var/opt/order.txt
 RB_COUNTER=/var/opt/rb.txt
 DEV_DISK=/dev/sdc1

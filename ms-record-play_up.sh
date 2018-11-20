@@ -1,19 +1,21 @@
 #!/bin/bash
 
 LOG_F=/home/bor/Desktop/ms-record-play.log.txt
-echo "=======================================================" >> $LOG_F
+echo "========================= UP ==============================" >> $LOG_F
+date >> $LOG_F
 NUM_FL=/var/opt/order.txt
 RB_COUNTER=/var/opt/rb.txt
 DEV_DISK=/dev/sda1
 LED_GPIO=27
 PROG_DIR=/home/bor/Develop/ms_record/ms_up_1.0/ms_record_play
+declare RB
 
 function fname_create
 {
 	LAST=(`cat $NUM_FL`)
 	LAST=$(($LAST+$ONE))
 	echo "$LAST" > $NUM_FL
-	FL=video_$LAST
+	FL="videoUP_$LAST"_$RB
 }
 
 function disk_space
