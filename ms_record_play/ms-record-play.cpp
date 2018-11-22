@@ -546,6 +546,11 @@ HERE: to include post-processing
 #endif
 #endif
 
+    connected_devices.ctx.set_devices_changed_callback([&](rs2::event_information& info)
+    {
+        connected_devices.remove_devices(info);
+    }); 
+
 	if (argc < 2) {
 		usage (pname);
 		return EXIT_FAILURE;
