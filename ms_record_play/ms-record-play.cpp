@@ -58,12 +58,11 @@ static std::string file_json;
 
 // Helper function for dispaying time conveniently
 static std::string pretty_time(std::chrono::nanoseconds duration);
-static void draw_seek_bar(rs2::playback& playback, int* seek_pos, float2& location, float width);
 
-	rs2::disparity_transform depth2disparity;
-	rs2::disparity_transform disparity2depth(false);
-	rs2::spatial_filter spat;
-	rs2::temporal_filter temp;
+rs2::disparity_transform depth2disparity;
+rs2::disparity_transform disparity2depth(false);
+rs2::spatial_filter spat;
+rs2::temporal_filter temp;
 
 static void usage (std::string& prog_name)
 {
@@ -668,7 +667,6 @@ HERE: to include post-processing
 				int(app.height() / 2), no_camera_message.c_str());
 			} else {
             	float2 location = { app.width() / 4, 4 * app.height() / 5 + 110 };
-//            	draw_seek_bar(playback , &seek_pos, location, app.width() / 2);
 				int cols = int(std::ceil(std::sqrt(total_number_of_streams)));
 				int rows = int(std::ceil(total_number_of_streams / static_cast<float>(cols)));
 
@@ -808,37 +806,6 @@ catch (const std::exception & e)
     std::cerr << e.what() << std::endl;
 	dbg ("function : %s",__func__);
     return EXIT_FAILURE;
-}
-
-void draw_seek_bar(rs2::playback& playback, int* seek_pos, float2& location, float width)
-{
-    int64_t playback_total_duration = playback.get_duration().count();
-    auto progress = playback.get_position();
-    double part = (1.0 * progress) / playback_total_duration;
-    *seek_pos = static_cast<int>(std::max(0.0, std::min(part, 1.0)) * 100);
-    auto playback_status = playback.current_status();
-#if 1
-//TODO: these names aren't resolved
-    ImGui::PushItemWidth(width);
-    ImGui::SetCursorPos({ location.x, location.y });
-    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 12);
-    if (ImGui::SliderInt("##seek bar", seek_pos, 0, 100, "", true))
-    {
-        //Seek was dragged
-        if (playback_status != RS2_PLAYBACK_STATUS_STOPPED) //Ignore seek when playback is stopped
-        {
-            auto duration_db = std::chrono::duration_cast<std::chrono::duration<double, std::nano>>(playback.get_duration());
-            auto single_percent = duration_db.count() / 100;
-            auto seek_time = std::chrono::duration<double, std::nano>((*seek_pos) * single_percent);
-            playback.seek(std::chrono::duration_cast<std::chrono::nanoseconds>(seek_time));
-        }
-    }
-    std::string time_elapsed = pretty_time(std::chrono::nanoseconds(progress));
-    ImGui::SetCursorPos({ location.x + width + 10, location.y });
-    ImGui::Text("%s", time_elapsed.c_str());
-    ImGui::PopStyleVar();
-    ImGui::PopItemWidth();
-#endif
 }
 
 std::string pretty_time(std::chrono::nanoseconds duration)
