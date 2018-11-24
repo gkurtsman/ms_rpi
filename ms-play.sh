@@ -8,7 +8,7 @@ declare -i CNT_GOOD=0
 declare -i CNT_BAD=0
 
 #for FL in $1/* ; do FNA=$(echo "$FL" | cut -f 1 -d '.'); ms-record-play -p$FNA; done
-for FL in $1/* ; do
+for FL in `ls -f $1*.bag` ; do
 #echo "realsense-viewer "$FL
 #realsense-viewer $FL
 FNA=$(echo "$FL" | cut -f 1 -d '.')

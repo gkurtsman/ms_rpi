@@ -41,3 +41,45 @@ $		sudo mount /dev/<dev_name> /mnt/disk
 
 3.5. copy
 $		sudo cp -ax <path>/PI_ROOT/* /mnt/disk/
+
+4. bor:/media/sergey/72e79598-9934-4d49-929f-c52c21595da3/pc220_300818/
+useful files: ## 564-569,584 - 622, 738 -
+useless files: 649 - 737
+610 - 613: some buckets are non full !
+614: half time excavator is moving.
+621: some time empty bucket isn't moving.
+641: bucket is seen only from above
+649: is moving
+
+738 - 748: moves a waste with bucket to clear way
+
+756,757 ... 785 : twilight, depth frames are very bad.
+
+786: night, headlight are on, depth frames are better.
+
+848-854: bad files
+
+further: when exc is moving or not moving bucket can be as in convolute so in spreaded state.
+
+855-865: isn't moving, depth frames are good.
+895-908 : isn't moving in other position, depth frames are good.
+909-940: isn't moving, depth frames are acceptable but with big holes (shadows?).
+950-966 : isn't moving, depth frames are bad, shadows appeared.
+968-971 : isn't moving, sun is closed by cloud, depth frames are good.
+972-1019 : isn't moving, sun is closed by cloud, depth frames are bad.
+1021-1024: isn't moving, sun is closed by cloud, depth frames are good
+1025-1028: isn't moving, sun is closed by cloud, car on the backplane, depth frames are bad.
+1029-1077: isn't moving, sun is closed by cloud,  depth frames are VERY bad.
+1078-1089: isn't moving, sun and shadows appear, depth frames are bad.
+     1085: loader moved in front, depth frames were better, then again.
+1090-1115 : isn't moving, sun and shadows appear, a person moved in front, depth frames are VERY bad.
+1116-1124 : is moving, depth frames are VERY bad.
+between 1124 and 1128(next file) time and place gap (some hours)
+1128-1138 is moving, depth frames are acceptable (with 1 middle size hole). headlight is on.
+1139-1141 : works (channel cleaning, not loading)and moving, depth frames ari as in 1128. headlight is on.
+1142-1156: is moving amd working (channel), depth frames are VERY bad. headlight is on.
+	1153: works with full bucket
+1157-1195: is working (channel), depth quality is good
+1196: doesn't moving, not working, depth quality is good
+1197: is working (channel), depth quality is good
+
