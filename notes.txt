@@ -76,10 +76,24 @@ further: when exc is moving or not moving bucket can be as in convolute so in sp
 1116-1124 : is moving, depth frames are VERY bad.
 between 1124 and 1128(next file) time and place gap (some hours)
 1128-1138 is moving, depth frames are acceptable (with 1 middle size hole). headlight is on.
+
+working on channel cleaning: bucket is lower position, almost at bottom of window;
+	it is seen short time and in inclined position
+
 1139-1141 : works (channel cleaning, not loading)and moving, depth frames ari as in 1128. headlight is on.
 1142-1156: is moving amd working (channel), depth frames are VERY bad. headlight is on.
 	1153: works with full bucket
 1157-1195: is working (channel), depth quality is good
 1196: doesn't moving, not working, depth quality is good
-1197: is working (channel), depth quality is good
+1197-1225: is working (channel), depth quality is good
+1226-1231: is staying, bucket is in upper position, depth quality is good
+1232-1255:is working (channel), depth quality is good
+1256-1268: not working, depth quality is good
+1269-1271: is working (channel), depth quality is good
+1272-1273 :is working (channel), depth quality is VERY bad.
+	1274: lacks, probably reboot had place.
+1275-1299 :is working (channel), depth quality is good
+1300 : is moving without working. bucket is in upper position.
+
+
 
