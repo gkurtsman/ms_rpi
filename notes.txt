@@ -78,7 +78,9 @@ between 1124 and 1128(next file) time and place gap (some hours)
 1128-1138 is moving, depth frames are acceptable (with 1 middle size hole). headlight is on.
 
 working on channel cleaning: bucket is lower position, almost at bottom of window;
-	it is seen short time and in inclined position
+	it is seen short time and in inclined position;
+	exc takes ground into bucket and put it out beside channel;
+	on some files it just cleans channel without moving ground.
 
 1139-1141 : works (channel cleaning, not loading)and moving, depth frames ari as in 1128. headlight is on.
 1142-1156: is moving amd working (channel), depth frames are VERY bad. headlight is on.
@@ -94,6 +96,32 @@ working on channel cleaning: bucket is lower position, almost at bottom of windo
 	1274: lacks, probably reboot had place.
 1275-1299 :is working (channel), depth quality is good
 1300 : is moving without working. bucket is in upper position.
+1301-1303 : is working (channel), sometimes moving, depth quality is good
+1304-1321 : doesn't work, doesn't moving depth quality is good
+1322-1325 : is working (channel), depth quality is good
+1326-1374 : doesn't work, doesn't moving,depth quality is good
+1375-1384: is moving on the road, depth quality is good
+1385-1392: is working, depth quality is bad
+1393-1410: is working, just cleaning without taking ground into bucket,
+			depth quality is UGLY, not bright light, a lot of shadows at trees around.
+1411-1413: doesn't moving, depth quality is UGLY
+1414-1416: is working, depth quality is good
+1417: doesn't move, doesn't work, depth quality is good
+1418-1420: is moving DQ is UGLY
+1421-1434 : is moving, DQ is good, but when is goes to sun, DQ is UGLY
+1435-1462: doesn't move DQ is good
+1465-1474: doesn't move; stays at other place, depth quality is UGLY
+1475-1478: is moving, DQ is good
+1479-1499: is working,DQ is good, sun in front makes DQ UGLY
+1500-
+
+2000
+2046 - 2049
+2052 - 2054
+2059 - 2061
+
+
+
 
 
 
