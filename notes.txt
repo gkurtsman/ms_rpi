@@ -74,7 +74,7 @@ further: when exc is moving or not moving bucket can be as in convolute so in sp
      1085: loader moved in front, depth frames were better, then again.
 1090-1115 : isn't moving, sun and shadows appear, a person moved in front, depth frames are VERY bad.
 1116-1124 : is moving, depth frames are VERY bad.
-between 1124 and 1128(next file) time and place gap (some hours)
+between 1116 and 1118(next file) time and place gap (some hours)							GAP
 1128-1138 is moving, depth frames are acceptable (with 1 middle size hole). headlight is on.
 
 working on channel cleaning: bucket is lower position, almost at bottom of window;
@@ -109,11 +109,17 @@ working on channel cleaning: bucket is lower position, almost at bottom of windo
 1417: doesn't move, doesn't work, depth quality is good
 1418-1420: is moving DQ is UGLY
 1421-1434 : is moving, DQ is good, but when is goes to sun, DQ is UGLY
-1435-1462: doesn't move DQ is good
+1435-1462: doesn't move DQ is good										GAP in recording place
 1465-1474: doesn't move; stays at other place, depth quality is UGLY
 1475-1478: is moving, DQ is good
 1479-1499: is working,DQ is good, sun in front makes DQ UGLY
-1500-
+1500-1506: doesn't working, doesn't moving, DQ is good but at bucket is big hole
+1507-1540:working (channel), DQ is good, but when sun rays are seen from up to down, DQ is UGLY
+1541-1545: doesn't working, doesn't moving, DQ is bad(big hole at bucket)
+1546-1600: working (channel), DQ is good (but rays...)
+
+
+
 
 2000
 2046 - 2049
