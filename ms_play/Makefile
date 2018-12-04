@@ -1,4 +1,4 @@
-# Makefile for ms-record-play build
+# Makefile for ms-play build
 LIBREALSENSE_TREE := $(HOME)/Develop/mine/IntelRealSense/librealsense_16_0
 LIBREALSENSE_INCLUDES := $(LIBREALSENSE_TREE)/include
 LIBREALSENSE_EXAMPLES := $(LIBREALSENSE_TREE)/examples

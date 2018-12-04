@@ -135,13 +135,17 @@ int main(int argc, char * argv[]) try
 		if (pipe->poll_for_frames(&frames)) {
 			rs2::depth_frame df = frames.get_depth_frame();
 			depth = color_map.process(df);	//	Find and colorize the
-			tstampd = df.get_timestamp();
+//			tstampd = df.get_timestamp();
 			rs2::video_frame infr = frames.get_infrared_frame();
 			infrared = infr;
-			tstampi = infr.get_timestamp();
+//			tstampi = infr.get_timestamp();
 			auto progress = playback.get_position();
 			if (progress > prev_pos) {
+#if 0
 				frames_passed++;
+#else
+				frames_passed = frames[0].get_frame_number();
+#endif
 				prev_pos = progress;
 			} else
 			if (progress / 1000000 > frame_t)

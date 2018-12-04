@@ -237,7 +237,7 @@ struct state
     toggle button;
 };
 
-	state app_state;
+state app_state;
 
 class device_container
 {
