@@ -33,10 +33,10 @@ namespace rs2 {
                     return "PNG converter";
                 }
 
-                void convert(rs2::frameset& frameset) override
+                void convert(rs2::frameset& frameset, int ms) override
                 {
                     start_worker(
-                        [this, &frameset] {
+                        [this, &frameset, ms] {
                             for (size_t i = 0; i < frameset.size(); i++) {
                                 rs2::video_frame frame = frameset[i].as<rs2::video_frame>();
 
@@ -52,6 +52,7 @@ namespace rs2 {
                                     std::stringstream filename;
                                     filename << _filePath
                                         << "_" << frame.get_profile().stream_name()
+										<< "_" << ms
                                         << "_" << frame.get_frame_number()
                                         << ".png";
 

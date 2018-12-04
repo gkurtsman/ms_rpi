@@ -63,7 +63,7 @@ namespace rs2 {
                 }
 
             public:
-                virtual void convert(rs2::frameset& frameset) = 0;
+                virtual void convert(rs2::frameset& frameset, int ms) = 0;
                 virtual std::string name() const = 0;
 
                 virtual std::string get_statistics()

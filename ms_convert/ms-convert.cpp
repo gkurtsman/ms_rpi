@@ -93,7 +93,7 @@ int main(int argc, char** argv) try
 
     auto device = pipe->get_active_profile().get_device();
     rs2::playback playback = device.as<rs2::playback>();
-    playback.set_real_time(false);
+    playback.set_real_time(true);
 
     auto duration = playback.get_duration();
     int progress = 0;
@@ -102,6 +102,7 @@ int main(int argc, char** argv) try
     while (true) {
         auto frameset = pipe->wait_for_frames();
 
+		int ms = playback.get_position() / 1000000;
         int posP = static_cast<int>(playback.get_position() * 100. / duration.count());
 
         if (posP > progress) {
@@ -116,8 +117,8 @@ int main(int argc, char** argv) try
         frameNumber = frameset[0].get_frame_number();
 
         for_each(converters.begin(), converters.end(),
-            [&frameset] (shared_ptr<rs2::tools::converter::converter_base>& converter) {
-                converter->convert(frameset);
+            [&frameset, ms] (shared_ptr<rs2::tools::converter::converter_base>& converter) {
+                converter->convert(frameset, ms);
             });
 
         for_each(converters.begin(), converters.end(),

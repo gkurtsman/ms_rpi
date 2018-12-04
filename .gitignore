@@ -3,8 +3,10 @@
 ms-record-play
 ms-playi
 ms-playd
+ms-convert
 ms_ping_wdt
 *.ini
 cv
 pyrealsense*.so*
 *.diff
+*.log

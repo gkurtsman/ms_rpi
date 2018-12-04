@@ -34,7 +34,8 @@ LDFLAGS += -l stdc++
 
 all: ms-convert
 
-ms-convert: ms-convert.cpp
+ms-convert: ms-convert.cpp converters/converter-bin.hpp  converters/converter-csv.hpp \
+			converters/converter-ply.hpp converters/converter-png.hpp converters/converter-raw.hpp
 		g++ $(MCFLAGS) $@.cpp -o $@ $(LDFLAGS)
 #		ld $@.o $(LDFLAGS) -o $@
 

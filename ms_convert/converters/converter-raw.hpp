@@ -30,7 +30,7 @@ namespace rs2 {
                     return "RAW converter";
                 }
 
-                void convert(rs2::frameset& frameset) override
+                void convert(rs2::frameset& frameset, int ms) override
                 {
                     start_worker(
                         [this, &frameset] {
