@@ -1,6 +1,5 @@
 1. for RPI:
--	1.8. IR on rpi
--	1.1. sync depth and rgb for ms-record-play;
++	1.8. IR on rpi
 +	1.2. conformance of rgb and depth pixels;
 +	1.3. reliability of autonomous mode;
 -	1.4. to make wifi on rpi

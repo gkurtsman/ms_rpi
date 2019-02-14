@@ -86,6 +86,9 @@ working on channel cleaning: bucket is lower position, almost at bottom of windo
 1142-1156: is moving amd working (channel), depth frames are VERY bad. headlight is on.
 	1153: works with full bucket
 1157-1195: is working (channel), depth quality is good
+
+		1159: channel digging. Bucket is very low, whole bucket is seen sometimes for short time.
+
 1196: doesn't moving, not working, depth quality is good
 1197-1225: is working (channel), depth quality is good
 1226-1231: is staying, bucket is in upper position, depth quality is good
@@ -120,14 +123,16 @@ working on channel cleaning: bucket is lower position, almost at bottom of windo
 
 
 
+Katya:
 
 2000
 2046 - 2049
 2052 - 2054
 2059 - 2061
 
+Kozlov:
 
-
-
-
+2098-2102
+2107-2109
+2127-2129
 
