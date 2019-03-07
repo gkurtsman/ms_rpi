@@ -647,12 +647,9 @@ HERE: to include post-processing
 	int ret = gettimeofday(&tv, NULL);
 	time_t begin_sec = tv.tv_sec;
 	time_t end_sec = begin_sec;
-	rs2::device device;
+	rs2::device device = connected_devices.pipe.get_active_profile().get_device();
 	int seek_pos;
 
-	connected_devices.pipe.start();
-	device = connected_devices.pipe.get_active_profile().get_device(); 
-	connected_devices.pipe.stop();
 	if (action == 'p') {	// play recorded file
 		rs2::playback playback = device.as<rs2::playback>();
 		int64_t playback_total_duration = playback.get_duration().count();
