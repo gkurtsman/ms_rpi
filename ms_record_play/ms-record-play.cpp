@@ -3,14 +3,14 @@
 // Copyright(c) 2018 Microset LTD. All Rights Reserved.
 // Author: Gennadiy Kurtsman gkurtsman@microset.ru
 
-#include <librealsense2/rs.hpp> // Include RealSense Cross Platform API
-#include <librealsense2/rsutil.h>
+#include <rs.hpp> // Include RealSense Cross Platform API
+#include <rsutil.h>
 #include "example.hpp"          // Include short list of convenience functions for rendering
-#include <librealsense2/rs_advanced_mode.hpp>
+#include <rs_advanced_mode.hpp>
 //#include <api.h>
-#include <librealsense2/rs_device.h>
-#include <librealsense2/rs_types.h>
-#include <librealsense2/hpp/rs_types.hpp>
+#include <rs_device.h>
+#include <rs_types.h>
+#include <rs_types.hpp>
 #include <imgui.h>
 #include "imgui_impl_glfw.h"
 #include <chrono>
