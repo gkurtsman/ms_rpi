@@ -47,6 +47,7 @@
 #include <cmath>                    // std::ceil
 
 #define DEBUG_MSR
+#undef DEBUG_MSR
 #include "debug.h"
 #include "ms-record-play.h"
 
@@ -649,6 +650,11 @@ HERE: to include post-processing
 	time_t end_sec = begin_sec;
 	rs2::device device = connected_devices.pipe.get_active_profile().get_device();
 	int seek_pos;
+	rs2_error *err;
+
+	const char* firmware_version = rs2_get_device_info((device.get()).get(),
+		RS2_CAMERA_INFO_FIRMWARE_VERSION, &err);
+	printf ("firmware version is %s\n", firmware_version);
 
 	if (action == 'p') {	// play recorded file
 		rs2::playback playback = device.as<rs2::playback>();

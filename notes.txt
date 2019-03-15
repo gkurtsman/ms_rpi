@@ -136,3 +136,7 @@ Kozlov:
 2107-2109
 2127-2129
 
+emitter diagnostic:
+756,783 - bad
+785 - good
+1420 - bad and good
