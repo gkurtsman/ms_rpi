@@ -2,12 +2,12 @@
 
 LOG_F=/home/bor/Desktop/ms-record-play.log.txt
 echo "======================== RPI ===============================" >> $LOG_F
-echo 'cd = '`pwd` >> $LOG_F 
 date >> $LOG_F
 NUM_FL=/var/opt/order.txt
 RB_COUNTER=/var/opt/rb.txt
 DEV_DISK=/dev/sda1
 PROG_DIR=/home/bor/Develop/ms_rpi/ms_record_play
+echo 'cd = '`ls $PROG_DIR/../../ms_rpi -ld | cut -d\> -f2` >> $LOG_F 
 declare RB
 
 function fname_create
@@ -72,7 +72,7 @@ else
 	echo "$RB" > $RB_COUNTER
 fi
 fname_create
-cp $LOG_F BAG_DIR_NAME 
+cp $LOG_F $BAG_DIR_NAME 
 while ms-record-play -r$BAG_DIR_NAME/$FL.bag -j$PROG_DIR/advanced_mode.json 1>>$LOG_F 2>&1; do
 echo "ms-record-play ret int="$? >> $LOG_F
 
@@ -94,9 +94,9 @@ if [ $TMPRI -gt $LIM_TMPR ]; then
 	echo "temp is high" >> $LOG_F
 fi
 
-cp $LOG_F BAG_DIR_NAME 
+cp $LOG_F $BAG_DIR_NAME 
 fname_create;
 done
 echo "ms-record-play ret ext="$? >> $LOG_F
 df $DEV_DISK >> $LOG_F
-cp $LOG_F BAG_DIR_NAME 
+cp $LOG_F $BAG_DIR_NAME 
