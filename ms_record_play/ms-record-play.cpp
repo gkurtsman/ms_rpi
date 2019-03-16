@@ -6,8 +6,6 @@
 #include <rs.hpp> // Include RealSense Cross Platform API
 #include <rsutil.h>
 #include "example.hpp"          // Include short list of convenience functions for rendering
-#include <rs_advanced_mode.hpp>
-//#include <api.h>
 #include <rs_device.h>
 #include <rs_types.h>
 #include <rs_types.hpp>
@@ -274,81 +272,6 @@ public:
 				std::cout <<"No device detected. Is it plugged in?\n";
 				return;
 			}
-			dbg ("device_count=%ld",device_count);
-			rs400::advanced_mode dev = devices[0];
-#if 1
-			if (dev.is<rs400::advanced_mode>()) {
-				auto advanced_mode_dev = dev.as<rs400::advanced_mode>();
-				if (advanced_mode_dev.is_enabled()) {
-					dbg ("%s","disable advanced mode");
-					advanced_mode_dev.toggle_advanced_mode(true);
-				}
-				dbg ("%s","advanced mode is disabled");
-			}
-#else
-			auto advanced_mode_dev = dev.as<rs400::advanced_mode>();
-			if (advanced_mode_dev.is_enabled()) {
-				dbg ("%s","disable advanced mode");
-				advanced_mode_dev.toggle_advanced_mode(true);
-			}
-			auto depth_control_group = advanced_mode_dev.get_depth_control(2);
-			dbg ("%s","advanced mode is enabled");
-			while(1);
-#endif
-			sleep(1);
-			dbg ("%s","before pipe.start");
-			rs2::pipeline_profile profile = pipe.start();
-			struct timeval tv_1;
-			struct timeval tv_2;
-			gettimeofday(&tv_1, NULL);
-			gettimeofday(&tv_2, NULL);
-			while (tv_2.tv_sec - tv_1.tv_sec < 2) {
-				for (auto&&view : _devices) {/* some time is necessary to calm
-								 advanced mode frames; this fact
-								 is found during excercises with rs camera*/
-					view.second.pipe.wait_for_frames();
-				}
-				gettimeofday(&tv_2, NULL);
-			}
-			pipe.stop();
-			dbg ("%s\n","pipe.stop()");
-
-			/* doc/rs400/rs400_advanced_mode.html */
-#if 1
-			if (dev.is<rs400::advanced_mode>()) {
-				// Check if advanced-mode is enabled
-				auto advanced_mode_dev = dev.as<rs400::advanced_mode>();
-				if (!advanced_mode_dev.is_enabled()) {
-					// Enable advanced-mode
-					dbg ("%s","Enable advanced-mode");
-					advanced_mode_dev.toggle_advanced_mode(true);
-				}
-				dbg ("%s","advanced-mode is enabled");
-				sleep(1);
-				std::string FN;
-				if (json == '\0')
-					FN = DEFAULT_JSON;
-				else
-					FN = file_json;
-				dbg ("FN=%s",FN.c_str());
-#if 0
-				int f = open (FN.c_str(),O_RDONLY);
-				if (f < 0) {
-					printf("Error opening file! %d\n",errno);
-					exit(1);
-				}
-				char raw_data_buffer [8192];
-				size_t raw_data_size = read (f, raw_data_buffer,sizeof(raw_data_buffer));
-				std::string str ((const char*)raw_data_buffer, raw_data_size);
-#else
-				std::ifstream t(FN);
-				std::string str((std::istreambuf_iterator<char>(t)),std::istreambuf_iterator<char>());
-#endif
-				dev.load_json(str);
-				auto depth_control_group = advanced_mode_dev.get_depth_control(2);
-			} else
-				printf ("ERROR: %s\n","Current device doesn't support advanced-mode!");
-#endif
 
 			c.enable_stream(RS2_STREAM_DEPTH, -1, DEPTH_RES_WIDTH, DEPTH_RES_HEIGTH,
 				RS2_FORMAT_Z16, FRAME_RATE);
