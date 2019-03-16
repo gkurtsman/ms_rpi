@@ -68,9 +68,8 @@ static void usage (std::string& prog_name)
 	std::size_t found = prog_name.find_last_of("/\\");
 	std::string fn = prog_name.substr(found+1,1000);
 	printf ("usage: %s <arg>\n",fn.c_str());
-	printf ("       arg is {-r,-p} [<file name>] [-j file name] - either (record to: '-r')\n");
+	printf ("       arg is {-r,-p} [<file name>] - either (record to: '-r')\n");
 	printf ("       or (play from: '-p') file 'file name'.\n");
-	printf ("       -j file name - optional file .json with preset values\n");
 	printf ("       -t time - recording time (sec)\n");
 }
  
@@ -511,15 +510,6 @@ HERE: to include post-processing
 				filename = optarg;
 			else
 				filename = argv[optind];
-			break;
-		case 'j':
-			if (action != 'p') {
-				json = op;
-				if (optarg)
-					file_json = optarg;
-				else
-					file_json = argv[optind];
-			}
 			break;
 		case 't':
 			if (optarg)
