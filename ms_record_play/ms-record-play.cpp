@@ -279,9 +279,9 @@ public:
 			c.enable_stream(RS2_STREAM_INFRARED, -1, COLOR_RES_WIDTH, COLOR_RES_HEIGTH,
 				RS2_FORMAT_Y8, FRAME_RATE);
 			c.enable_record_to_file(filename);
-			dbg ("filename=%s", filename.c_str());
 		} else
 			c.enable_device_from_file(filename);
+		printf ("filename=%s\n", filename.c_str());
 		// Start the pipeline with the configuration
 		rs2::pipeline_profile profile = pipe.start(c);
 	// Hold it internally
