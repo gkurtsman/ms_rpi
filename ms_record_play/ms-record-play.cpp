@@ -179,11 +179,41 @@ std::string GPIOClass::get_gpionum(){
 void temperature_control (rs2::sensor& sensor)
 {
 	float temperature = sensor.get_option(RS2_OPTION_PROJECTOR_TEMPERATURE);
-	std::cout << "temperature = " << temperature << "\n";
-	if (temperature < TEMPERATURE_MIN)
+	if (temperature < TEMPERATURE_MIN) {
 		heat_dev->setval_gpio("1");
-	else if (temperature > TEMPERATURE_MAX)
+		if (temperature < TEMPERATURE_MIN_ALARM)
+			std::cout << "temperature min alarm = " << temperature << "\n";
+	} else if (temperature > TEMPERATURE_MAX) {
 		heat_dev->setval_gpio("0");
+		if (temperature > TEMPERATURE_MAX_ALARM)
+			std::cout << "temperature max = " << temperature << "\n";
+	}
+}
+
+int frame_estimation (rs2::frameset frames)
+{
+	rs2::frame rs_frame = frames.get_depth_frame();
+	rs2_intrinsics intr = rs_frame.get_profile().as<rs2::video_stream_profile>().get_intrinsics();
+	rs2::depth_frame rs_depth = rs2::depth_frame(rs_frame);
+
+	int width_FOV = intr.width;;
+	int height_FOV = intr.height;
+	int bad_pixels = 0;
+	ing good_pixels = 0;
+
+	for (int i = 0; i < width_FOV; i++) {
+		for (int j = height_FOV / 2; j < height_FOV) {
+			float udist = rs_depth.get_distance(upixel[0], upixel[1]);
+			if (udist == 0)
+				bad_pixels++;
+			else
+				good_pixels++;
+		}
+	}
+	if (goot_pixels < bad_pixels / 2)
+		return -1;
+	else
+		return 0;
 }
 
 using pixel = std::pair<int, int>;
@@ -541,32 +571,32 @@ HERE: to include post-processing
 		record_time = MAX_RECORD_TIME;
 #if ARCH == 1
 #ifdef WDT
-		int watchdog_fd = open("/dev/watchdog", O_WRONLY);
+	int watchdog_fd = open("/dev/watchdog", O_WRONLY);
 
-		if (watchdog_fd == -1) {
-			std::cerr << "cannot open watchdog device" << "\n";
-			return EXIT_FAILURE;
-		}
+	if (watchdog_fd == -1) {
+		std::cerr << "cannot open watchdog device" << "\n";
+		return EXIT_FAILURE;
+	}
 
-		int timeout = WDT_PERIOD;
-		if (ioctl(watchdog_fd, WDIOC_SETTIMEOUT, &timeout) < 0) {
-			std::cerr << "cannot set wdt period" << "\n";
-			return EXIT_FAILURE;
-		}
-		struct timeval tv_w;
+	int timeout = WDT_PERIOD;
+	if (ioctl(watchdog_fd, WDIOC_SETTIMEOUT, &timeout) < 0) {
+		std::cerr << "cannot set wdt period" << "\n";
+		return EXIT_FAILURE;
+	}
+	struct timeval tv_w;
+	gettimeofday(&tv_w,NULL);
+	time_t begin_sec_w = tv_w.tv_sec;
+	time_t end_sec_w = begin_sec_w;
+	if (write(watchdog_fd, "\0", 1) < 0)
+		printf ("cannot ping WDT\n");
+	while ((end_sec_w - begin_sec_w) < MAX_SYNC_TIME) {
 		gettimeofday(&tv_w,NULL);
-		time_t begin_sec_w = tv_w.tv_sec;
+		end_sec_w = tv_w.tv_sec;
 		time_t end_sec_w = begin_sec_w;
 		if (write(watchdog_fd, "\0", 1) < 0)
 			printf ("cannot ping WDT\n");
-		while ((end_sec_w - begin_sec_w) < MAX_SYNC_TIME) {
-			gettimeofday(&tv_w,NULL);
-			end_sec_w = tv_w.tv_sec;
-			time_t end_sec_w = begin_sec_w;
-			if (write(watchdog_fd, "\0", 1) < 0)
-				printf ("cannot ping WDT\n");
-			sleep(2);
-		}
+		sleep(2);
+	}
 #endif	
 #endif /* ARCH == 1 */
 
@@ -687,6 +717,9 @@ HERE: to include post-processing
 		run_led->setdir_gpio("out");
 		run_led->setval_gpio("1");
 
+		rs2::frameset frames;
+		int bad_sequence_ln = 0;
+
 		while(1) {
 #if 0
 			usleep(500000);
@@ -703,6 +736,16 @@ HERE: to include post-processing
 				connected_devices.pipe.stop();
 				break;
 			}
+			if (end_sec - begin_sec > WORK_MODE_START_TIME {
+				frames = pipe.wait_for_frames();
+				int ret = frame_estimation(frames);
+				if (ret < 0)
+					bad_sequence_ln++;
+				else
+					bad_sequence = 0;
+				if (bad_sequence > BAD_FRAMES_FOR_RESET)
+					device.hardware_reset(); //Will disconnect the camera and reconnect it.
+			} 
 			temperature_control (stereo_sensor);
 #ifdef WDT
 			if (end_sec - wdt_mark > WDT_PERIOD / 5) {
