@@ -26,10 +26,13 @@
 #define MAX_SYNC_TIME	15	//sec
 
 #define ARRAY_LN(arr) sizeof(arr)/sizeof(arr[0])
+#define TEMPERATURE_MIN		5.0f
+#define TEMPERATURE_MAX		35.0f
 
 #if ARCH == 1
 #define RUN_LED			"13"
 #define STOP_BUTTON		"22"
+#define HEAT_DEV		"18"
 #define WDT_PERIOD		15	// sec, maximal period of BCM2835 WDT device
 #define BUTTON_EXIT		2
 

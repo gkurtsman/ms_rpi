@@ -173,7 +173,18 @@ std::string GPIOClass::get_gpionum(){
 	return this->gpionum;
 
 }
+
 #endif
+
+void temperature_control (rs2::sensor& sensor)
+{
+	float temperature = sensor.get_option(RS2_OPTION_PROJECTOR_TEMPERATURE);
+	std::cout << "temperature = " << temperature << "\n";
+	if (temperature < TEMPERATURE_MIN)
+		heat_dev->setval_gpio("1");
+	else if (temperature > TEMPERATURE_MAX)
+		heat_dev->setval_gpio("0");
+}
 
 using pixel = std::pair<int, int>;
 
@@ -462,8 +473,12 @@ HERE: to include post-processing
     device_container connected_devices;
 #if ARCH == 1
 	std::string inputstate;
-	GPIOClass* run_led = new GPIOClass(RUN_LED);
-	GPIOClass* stop_button = new GPIOClass(STOP_BUTTON);
+	GPIOClass *run_led = new GPIOClass(RUN_LED);
+	GPIOClass *stop_button = new GPIOClass(STOP_BUTTON);
+	GPIOCLASS *heat_dev = new GPIOClass(HEAT_DEV);
+	heat_dev->export_gpio();
+	heat_dev->setdir_gpio("out");
+
 #ifdef WDT
 	time_t wdt_mark;
 #endif
@@ -615,11 +630,13 @@ HERE: to include post-processing
 		struct timeval tv;
 		int ret = gettimeofday(&tv, NULL);
 		time_t begin_sec = tv.tv_sec;
+		rs2::sensor stereo_sensor;
 
 		for (rs2::sensor& sensor : device.query_sensors()) {
 			std::string sensor_name = sensor.get_info(RS2_CAMERA_INFO_NAME);
 			if (!sensor_name.compare("Stereo Module")) {
 				std::cout << "Sensor name is " << sensor_name << "\n";
+				stereo_sensor = sensor;
 				if (sensor.is<rs2::roi_sensor>()) {
 					dbg ("%s","is roi sensor");
 					rs2::roi_sensor roi_s(sensor);
@@ -686,6 +703,7 @@ HERE: to include post-processing
 				connected_devices.pipe.stop();
 				break;
 			}
+			temperature_control (stereo_sensor);
 #ifdef WDT
 			if (end_sec - wdt_mark > WDT_PERIOD / 5) {
 				wdt_mark = end_sec;
