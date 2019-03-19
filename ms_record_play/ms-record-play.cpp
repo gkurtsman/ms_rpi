@@ -208,7 +208,7 @@ int frame_estimation (rs2::frameset frames)
 	
 	for (int i = 0; i < width_FOV; i++) {
 		for (int j = height_FOV / 2; j < height_FOV; j++) {
-			float udist = rs_depth.get_distance(upixel.first, upixel.second);
+			float udist = rs_depth.get_distance(i, j);
 			if (udist == 0)
 				bad_pixels++;
 			else
@@ -684,6 +684,10 @@ HERE: to include post-processing
 					printf ("%s\n","is not roi sensor");
 			}
 		}
+
+		rs2::frameset frames;
+		int bad_sequence_ln = 0;
+
 #if ARCH == 0 || ARCH == 2
 		std::string line;
 
@@ -706,8 +710,22 @@ HERE: to include post-processing
 				break;
 			}
 #endif
+			if (end_sec - begin_sec > WORK_MODE_START_TIME) {
+				frames = connected_devices.pipe.wait_for_frames();
+				int ret = frame_estimation(frames);
+				if (ret < 0)
+					bad_sequence_ln++;
+				else
+					bad_sequence_ln = 0;
+				if (bad_sequence_ln > BAD_FRAMES_FOR_RESET) {
+					printf ("BAD FRAMES, camera reset\n");
+					device.hardware_reset(); //Will disconnect the camera and reconnect it.
+					break;
+				}
+			} 
+			
 		}
-#else
+#else	// ARCH = 1
 		printf ("to stop push button\n"); 
 #ifdef WDT
 		wdt_mark = begin_sec;
@@ -718,9 +736,6 @@ HERE: to include post-processing
 		stop_button->setdir_gpio("in");
 		run_led->setdir_gpio("out");
 		run_led->setval_gpio("1");
-
-		rs2::frameset frames;
-		int bad_sequence_ln = 0;
 
 		while(1) {
 #if 0
@@ -745,8 +760,10 @@ HERE: to include post-processing
 					bad_sequence_ln++;
 				else
 					bad_sequence_ln = 0;
-				if (bad_sequence_ln > BAD_FRAMES_FOR_RESET)
+				if (bad_sequence_ln > BAD_FRAMES_FOR_RESET) {
+					printf ("BAD FRAMES, camera reset\n");
 					device.hardware_reset(); //Will disconnect the camera and reconnect it.
+				}
 			} 
 			temperature_control (stereo_sensor);
 #ifdef WDT
