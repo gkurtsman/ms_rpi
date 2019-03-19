@@ -174,7 +174,7 @@ std::string GPIOClass::get_gpionum(){
 
 }
 
-#endif
+GPIOCLASS *heat_dev = new GPIOClass(HEAT_DEV);
 
 void temperature_control (rs2::sensor& sensor)
 {
@@ -190,6 +190,10 @@ void temperature_control (rs2::sensor& sensor)
 	}
 }
 
+#endif
+
+using pixel = std::pair<int, int>;
+
 int frame_estimation (rs2::frameset frames)
 {
 	rs2::frame rs_frame = frames.get_depth_frame();
@@ -198,25 +202,24 @@ int frame_estimation (rs2::frameset frames)
 
 	int width_FOV = intr.width;;
 	int height_FOV = intr.height;
+	pixel upixel;
 	int bad_pixels = 0;
-	ing good_pixels = 0;
-
+	int good_pixels = 0;
+	
 	for (int i = 0; i < width_FOV; i++) {
-		for (int j = height_FOV / 2; j < height_FOV) {
-			float udist = rs_depth.get_distance(upixel[0], upixel[1]);
+		for (int j = height_FOV / 2; j < height_FOV; j++) {
+			float udist = rs_depth.get_distance(upixel.first, upixel.second);
 			if (udist == 0)
 				bad_pixels++;
 			else
 				good_pixels++;
 		}
 	}
-	if (goot_pixels < bad_pixels / 2)
+	if (good_pixels < bad_pixels / 2)
 		return -1;
 	else
 		return 0;
 }
-
-using pixel = std::pair<int, int>;
 
 // Toggle helper class will be used to render the coordinate button
 struct toggle
@@ -505,7 +508,6 @@ HERE: to include post-processing
 	std::string inputstate;
 	GPIOClass *run_led = new GPIOClass(RUN_LED);
 	GPIOClass *stop_button = new GPIOClass(STOP_BUTTON);
-	GPIOCLASS *heat_dev = new GPIOClass(HEAT_DEV);
 	heat_dev->export_gpio();
 	heat_dev->setdir_gpio("out");
 
