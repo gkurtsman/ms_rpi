@@ -763,6 +763,7 @@ HERE: to include post-processing
 				if (bad_sequence_ln > BAD_FRAMES_FOR_RESET) {
 					printf ("BAD FRAMES, camera reset\n");
 					device.hardware_reset(); //Will disconnect the camera and reconnect it.
+					break;
 				}
 			} 
 			temperature_control (stereo_sensor);
