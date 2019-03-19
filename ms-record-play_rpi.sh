@@ -73,7 +73,7 @@ else
 fi
 fname_create
 cp $LOG_F $BAG_DIR_NAME 
-while ms-record-play -r$BAG_DIR_NAME/$FL.bag -j$PROG_DIR/advanced_mode.json 1>>$LOG_F 2>&1; do
+while ms-record-play -r$BAG_DIR_NAME/$FL.bag 1>>$LOG_F 2>&1; do
 echo "ms-record-play ret int="$? >> $LOG_F
 
 disk_space;

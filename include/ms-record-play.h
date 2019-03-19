@@ -30,7 +30,7 @@
 #define ARRAY_LN(arr) sizeof(arr)/sizeof(arr[0])
 #define TEMPERATURE_MIN		5.0f
 #define TEMPERATURE_MAX		35.0f
-#define TEMPERATURE_MIN_ALARM 0f
+#define TEMPERATURE_MIN_ALARM 0.0f
 #define TEMPERATURE_MAX_ALARM 70.0F
 
 #if ARCH == 1

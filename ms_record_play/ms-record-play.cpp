@@ -174,7 +174,7 @@ std::string GPIOClass::get_gpionum(){
 
 }
 
-GPIOCLASS *heat_dev = new GPIOClass(HEAT_DEV);
+GPIOClass *heat_dev = new GPIOClass(HEAT_DEV);
 
 void temperature_control (rs2::sensor& sensor)
 {
@@ -738,14 +738,14 @@ HERE: to include post-processing
 				connected_devices.pipe.stop();
 				break;
 			}
-			if (end_sec - begin_sec > WORK_MODE_START_TIME {
-				frames = pipe.wait_for_frames();
+			if (end_sec - begin_sec > WORK_MODE_START_TIME) {
+				frames = connected_devices.pipe.wait_for_frames();
 				int ret = frame_estimation(frames);
 				if (ret < 0)
 					bad_sequence_ln++;
 				else
-					bad_sequence = 0;
-				if (bad_sequence > BAD_FRAMES_FOR_RESET)
+					bad_sequence_ln = 0;
+				if (bad_sequence_ln > BAD_FRAMES_FOR_RESET)
 					device.hardware_reset(); //Will disconnect the camera and reconnect it.
 			} 
 			temperature_control (stereo_sensor);
