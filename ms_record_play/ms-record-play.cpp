@@ -711,7 +711,7 @@ HERE: to include post-processing
 			}
 #endif
 			if (end_sec - begin_sec > WORK_MODE_START_TIME) {
-				frames = connected_devices.pipe.wait_for_frames();
+				frames = connected_devices.pipe.wait_for_frames(FRAME_TIMEOUT + 5);
 				int ret = frame_estimation(frames);
 				if (ret < 0)
 					bad_sequence_ln++;
@@ -754,7 +754,7 @@ HERE: to include post-processing
 				break;
 			}
 			if (end_sec - begin_sec > WORK_MODE_START_TIME) {
-				frames = connected_devices.pipe.wait_for_frames();
+				frames = connected_devices.pipe.wait_for_frames(FRAME_TIMEOUT + 5);
 				int ret = frame_estimation(frames);
 				if (ret < 0)
 					bad_sequence_ln++;
