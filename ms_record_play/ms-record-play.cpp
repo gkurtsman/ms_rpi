@@ -189,7 +189,6 @@ int temperature_control (rs2::sensor& sensor)
 		heat_dev->setval_gpio("0");
 		if (temperature > TEMPERATURE_MAX_ALARM) {
 			std::cout << "temperature max = " << temperature << "\n";
-			return -1;
 		}
 	}
 	return 0;
@@ -754,6 +753,16 @@ HERE: to include post-processing
 			struct timeval tv;
 			ret = gettimeofday(&tv, NULL);
 			time_t end_sec = tv.tv_sec;
+
+			while ((ret = temperature_control (stereo_sensor)) < 0) {;
+#ifdef WDT
+				if (end_sec - wdt_mark > WDT_PERIOD / 5) {
+					wdt_mark = end_sec;
+					if (write(watchdog_fd, "\0", 1) < 0)
+						std::cerr << "cannot ping WDT" << "\n";
+				}
+#endif
+			}
 #ifdef WDT
 			if (end_sec - wdt_mark > WDT_PERIOD / 5) {
 				wdt_mark = end_sec;
@@ -765,8 +774,6 @@ HERE: to include post-processing
 				connected_devices.pipe.stop();
 				break;
 			}
-			if ((ret = temperature_control (stereo_sensor)) < 0)
-				break;
 			if (end_sec - begin_sec > WORK_MODE_START_TIME) {
 				if (!((end_sec - begin_sec) % 8)) {
 					frames = connected_devices.pipe.wait_for_frames(FRAME_TIMEOUT + 5);
