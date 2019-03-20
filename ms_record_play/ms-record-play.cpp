@@ -765,7 +765,7 @@ HERE: to include post-processing
 				connected_devices.pipe.stop();
 				break;
 			}
-			if ((int ret = temperature_control (stereo_sensor)) < 0)
+			if ((ret = temperature_control (stereo_sensor)) < 0)
 				break;
 			if (end_sec - begin_sec > WORK_MODE_START_TIME) {
 				if (!((end_sec - begin_sec) % 8)) {
