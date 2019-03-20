@@ -176,18 +176,22 @@ std::string GPIOClass::get_gpionum(){
 
 GPIOClass *heat_dev = new GPIOClass(HEAT_DEV);
 
-void temperature_control (rs2::sensor& sensor)
+int temperature_control (rs2::sensor& sensor)
 {
 	float temperature = sensor.get_option(RS2_OPTION_PROJECTOR_TEMPERATURE);
 	if (temperature < TEMPERATURE_MIN) {
 		heat_dev->setval_gpio("1");
-		if (temperature < TEMPERATURE_MIN_ALARM)
+		if (temperature < TEMPERATURE_MIN_ALARM) {
 			std::cout << "temperature min alarm = " << temperature << "\n";
+			return -1;
+		}
 	} else if (temperature > TEMPERATURE_MAX) {
 		heat_dev->setval_gpio("0");
-		if (temperature > TEMPERATURE_MAX_ALARM)
+		if (temperature > TEMPERATURE_MAX_ALARM) {
 			std::cout << "temperature max = " << temperature << "\n";
+			return -1;
 	}
+	return 0;
 }
 
 #endif
@@ -749,11 +753,19 @@ HERE: to include post-processing
 			struct timeval tv;
 			ret = gettimeofday(&tv, NULL);
 			time_t end_sec = tv.tv_sec;
+#ifdef WDT
+			if (end_sec - wdt_mark > WDT_PERIOD / 5) {
+				wdt_mark = end_sec;
+				if (write(watchdog_fd, "\0", 1) < 0)
+					std::cerr << "cannot ping WDT" << "\n";
+			}
+#endif
 			if (end_sec - begin_sec > MAX_RECORD_TIME) {
 				connected_devices.pipe.stop();
 				break;
 			}
-			temperature_control (stereo_sensor);
+			if ((int ret = temperature_control (stereo_sensor)) < 0)
+				break;
 			if (end_sec - begin_sec > WORK_MODE_START_TIME) {
 				if (!((end_sec - begin_sec) % 8)) {
 					frames = connected_devices.pipe.wait_for_frames(FRAME_TIMEOUT + 5);
@@ -769,13 +781,6 @@ HERE: to include post-processing
 					}
 				}
 			}
-#ifdef WDT
-			if (end_sec - wdt_mark > WDT_PERIOD / 5) {
-				wdt_mark = end_sec;
-				if (write(watchdog_fd, "\0", 1) < 0)
-					std::cerr << "cannot ping WDT" << "\n";
-			}
-#endif
 		}
 //		connected_devices.pipe.stop();
 		stop_button->unexport_gpio();
