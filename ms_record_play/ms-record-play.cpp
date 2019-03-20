@@ -179,16 +179,18 @@ GPIOClass *heat_dev = new GPIOClass(HEAT_DEV);
 int temperature_control (rs2::sensor& sensor)
 {
 	float temperature = sensor.get_option(RS2_OPTION_PROJECTOR_TEMPERATURE);
-	if (temperature < TEMPERATURE_MIN) {
+	if (temperature < (float)TEMPERATURE_MIN) {
+		std::cout << "temperature min = " << temperature << "\n";
 		heat_dev->setval_gpio("1");
-		if (temperature < TEMPERATURE_MIN_ALARM) {
+		if (temperature < (float)TEMPERATURE_MIN_ALARM) {
 			std::cout << "temperature min alarm = " << temperature << "\n";
 			return -1;
 		}
-	} else if (temperature > TEMPERATURE_MAX) {
+	} else if (temperature > (float)TEMPERATURE_MAX) {
+		std::cout << "temperature max = " << temperature << "\n";
 		heat_dev->setval_gpio("0");
-		if (temperature > TEMPERATURE_MAX_ALARM) {
-			std::cout << "temperature max = " << temperature << "\n";
+		if (temperature > (float)TEMPERATURE_MAX_ALARM) {
+			std::cout << "temperature max alarm = " << temperature << "\n";
 		}
 	}
 	return 0;
@@ -754,7 +756,7 @@ HERE: to include post-processing
 			ret = gettimeofday(&tv, NULL);
 			time_t end_sec = tv.tv_sec;
 
-			while ((ret = temperature_control (stereo_sensor)) < 0) {;
+			while ((ret = temperature_control (stereo_sensor)) < 0) {
 #ifdef WDT
 			wdt_mark = end_sec;
 			if (write(watchdog_fd, "\0", 1) < 0)
@@ -791,8 +793,10 @@ HERE: to include post-processing
 //		connected_devices.pipe.stop();
 		stop_button->unexport_gpio();
 		run_led->unexport_gpio();
+		heat_dev->unexport_gpio();
 		delete stop_button;
 		delete run_led;
+		delete heat_dev;
 #ifdef WDT
 		/* watchtog stopping:
 		if (write(watchdog_fd, "V", 1) < 0)
