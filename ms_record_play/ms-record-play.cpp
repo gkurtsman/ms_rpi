@@ -753,20 +753,22 @@ HERE: to include post-processing
 				connected_devices.pipe.stop();
 				break;
 			}
-			if (end_sec - begin_sec > WORK_MODE_START_TIME) {
-				frames = connected_devices.pipe.wait_for_frames(FRAME_TIMEOUT + 5);
-				int ret = frame_estimation(frames);
-				if (ret < 0)
-					bad_sequence_ln++;
-				else
-					bad_sequence_ln = 0;
-				if (bad_sequence_ln > BAD_FRAMES_FOR_RESET) {
-					printf ("BAD FRAMES, camera reset\n");
-					device.hardware_reset(); //Will disconnect the camera and reconnect it.
-					break;
-				}
-			} 
 			temperature_control (stereo_sensor);
+			if (end_sec - begin_sec > WORK_MODE_START_TIME) {
+				if (!((end_sec - begin_sec) % 8)) {
+					frames = connected_devices.pipe.wait_for_frames(FRAME_TIMEOUT + 5);
+					int ret = frame_estimation(frames);
+					if (ret < 0)
+						bad_sequence_ln++;
+					else
+						bad_sequence_ln = 0;
+					if (bad_sequence_ln > BAD_FRAMES_FOR_RESET) {
+						printf ("BAD FRAMES, camera reset\n");
+						device.hardware_reset(); //Will disconnect the camera and reconnect it.
+						break;
+					}
+				}
+			}
 #ifdef WDT
 			if (end_sec - wdt_mark > WDT_PERIOD / 5) {
 				wdt_mark = end_sec;
