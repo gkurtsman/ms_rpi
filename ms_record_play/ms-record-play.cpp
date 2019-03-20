@@ -756,19 +756,17 @@ HERE: to include post-processing
 
 			while ((ret = temperature_control (stereo_sensor)) < 0) {;
 #ifdef WDT
-				if (end_sec - wdt_mark > WDT_PERIOD / 5) {
-					wdt_mark = end_sec;
-					if (write(watchdog_fd, "\0", 1) < 0)
-						std::cerr << "cannot ping WDT" << "\n";
-				}
+			wdt_mark = end_sec;
+			if (write(watchdog_fd, "\0", 1) < 0)
+				std::cerr << "cannot ping WDT" << "\n";
 #endif
 			}
 #ifdef WDT
-			if (end_sec - wdt_mark > WDT_PERIOD / 5) {
+//			if (end_sec - wdt_mark > WDT_PERIOD / 5) {
 				wdt_mark = end_sec;
 				if (write(watchdog_fd, "\0", 1) < 0)
 					std::cerr << "cannot ping WDT" << "\n";
-			}
+//			}
 #endif
 			if (end_sec - begin_sec > MAX_RECORD_TIME) {
 				connected_devices.pipe.stop();
