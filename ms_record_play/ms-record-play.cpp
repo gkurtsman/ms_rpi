@@ -190,6 +190,7 @@ int temperature_control (rs2::sensor& sensor)
 		if (temperature > TEMPERATURE_MAX_ALARM) {
 			std::cout << "temperature max = " << temperature << "\n";
 			return -1;
+		}
 	}
 	return 0;
 }
