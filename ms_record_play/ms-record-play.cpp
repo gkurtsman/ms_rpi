@@ -179,7 +179,7 @@ int temperature_control (rs2::sensor& sensor)
 	float temperature = sensor.get_option(RS2_OPTION_PROJECTOR_TEMPERATURE);
 	if (temperature < TEMPERATURE_MIN) {
 		std::cout << "temperature min = " << temperature << "\n";
-		FILE *fp popen ("echo 1 > /sys/class/gpio/gpio18/value","w");
+		FILE *fp = popen ("echo 1 > /sys/class/gpio/gpio18/value","w");
 		pclose(fp);
 		if (temperature < TEMPERATURE_MIN_ALARM) {
 			std::cout << "temperature min alarm = " << temperature << "\n";
@@ -187,7 +187,7 @@ int temperature_control (rs2::sensor& sensor)
 		}
 	} else if (temperature > TEMPERATURE_MAX) {
 		std::cout << "temperature max = " << temperature << "\n";
-		FILE *fp popen ("echo 0 > /sys/class/gpio/gpio18/value","w");
+		FILE *fp = popen ("echo 0 > /sys/class/gpio/gpio18/value","w");
 		if (temperature > TEMPERATURE_MAX_ALARM) {
 			std::cout << "temperature max alarm = " << temperature << "\n";
 		}
@@ -754,19 +754,13 @@ HERE: to include post-processing
 			ret = gettimeofday(&tv, NULL);
 			time_t end_sec = tv.tv_sec;
 
-			while ((ret = temperature_control (stereo_sensor)) < 0) {
+			temperature_control (stereo_sensor);
 #ifdef WDT
-			wdt_mark = end_sec;
-			if (write(watchdog_fd, "\0", 1) < 0)
-				std::cerr << "cannot ping WDT" << "\n";
-#endif
-			}
-#ifdef WDT
-//			if (end_sec - wdt_mark > WDT_PERIOD / 5) {
+			if (end_sec - wdt_mark > WDT_PERIOD / 5) {
 				wdt_mark = end_sec;
 				if (write(watchdog_fd, "\0", 1) < 0)
 					std::cerr << "cannot ping WDT" << "\n";
-//			}
+			}
 #endif
 			if (end_sec - begin_sec > MAX_RECORD_TIME) {
 				connected_devices.pipe.stop();

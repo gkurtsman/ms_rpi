@@ -25,7 +25,7 @@
 #define MAX_RECORD_TIME	60			// sec
 #define MAX_SYNC_TIME	15			//sec
 #define WORK_MODE_START_TIME	1	// sec
-#define BAD_FRAMES_FOR_RESET	40	// frames
+#define BAD_FRAMES_FOR_RESET	10	// frames
 
 #define ARRAY_LN(arr) sizeof(arr)/sizeof(arr[0])
 #define TEMPERATURE_MIN		5.0f
