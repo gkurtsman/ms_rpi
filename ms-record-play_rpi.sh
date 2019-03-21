@@ -7,6 +7,7 @@ NUM_FL=/var/opt/order.txt
 RB_COUNTER=/var/opt/rb.txt
 DEV_DISK=/dev/sda1
 PROG_DIR=/home/bor/Develop/ms_rpi/ms_record_play
+HEAT_GPIO_PIN=18
 echo 'cd = '`ls $PROG_DIR/../../ms_rpi -ld | cut -d\> -f2` >> $LOG_F 
 declare RB
 
@@ -73,6 +74,8 @@ else
 fi
 fname_create
 cp $LOG_F $BAG_DIR_NAME 
+echo HEAT_GPIO_PIN > /sys/class/gpio/export
+echo out > /sys/class/gpio/gpio$HEAT_GPIO_PIN/direction
 while ms-record-play -r$BAG_DIR_NAME/$FL.bag 1>>$LOG_F 2>&1; do
 echo "ms-record-play ret int="$? >> $LOG_F
 
