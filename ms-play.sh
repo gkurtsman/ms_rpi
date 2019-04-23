@@ -15,9 +15,10 @@ if [[ $FL < $FL1 ]] ; then
 echo $FL
 continue
 fi
-FNA=$(echo "$FL" | cut -f 1 -d '.')
-echo "ms-record_play -p$FNA"
-ms-record-play -p$FNA.bag
+#FNA=$(echo "$FL" | cut -f 1 -d '.')
+#echo "ms-record_play -p$FNA"
+echo "ms-record_play -p $FL"
+ms-record-play -p $FL
 if [[ $? -eq 0 ]]; then
 CNT_GOOD=$CNT_GOOD+1
 else
