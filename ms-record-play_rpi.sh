@@ -97,7 +97,7 @@ if [ $TMPRI -gt $LIM_TMPR ]; then
 	echo "temp is high" >> $LOG_F
 fi
 
-cp $LOG_F $BAG_DIR_NAME 
+# cp $LOG_F $BAG_DIR_NAME 
 fname_create;
 done
 echo "ms-record-play ret ext="$? >> $LOG_F
