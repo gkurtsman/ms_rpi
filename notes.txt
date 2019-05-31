@@ -148,3 +148,18 @@ emitter diagnostic:
 756,783 - bad
 785 - good
 1420 - bad and good
+
+6. misc info
+6.1. fish eye camera with up and desktop firmware version:
+0.0.18.5715
+
+6.2. XBee to UP:
+via usb; device /dev/ttyUSB0
+
+6.3.GPS UP:
+device /dev/ttyS4
+gpio:
+4 - +5V, red,
+6 - GND, blue,
+8 - UART_TX, grey,
+10 - UART_RX, green.
