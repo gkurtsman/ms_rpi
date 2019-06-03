@@ -6,7 +6,7 @@ fi
 
 declare -i CNT_GOOD=0
 declare -i CNT_BAD=0
-declare FL1=$1video$2.bag
+declare FL1=$1videoUP$2.bag
 echo file FL1 = "$FL1"
 echo "$FL1" | cut -f 5 -d / | cut -f 2 -d _ | cut -f 1 -d .
 

@@ -7,7 +7,6 @@ NUM_FL=/var/opt/order.txt
 RB_COUNTER=/var/opt/rb.txt
 DEV_DISK=/dev/sda1
 PROG_DIR=/home/bor/Develop/ms_rpi/ms_record_play
-PROG_DIR=/home/bor/Develop/ms_record/ms_up_1.0/ms_record_play
 HEAT_GPIO_PIN=18
 echo 'cd = '`ls $PROG_DIR/../../ms_rpi -ld | cut -d\> -f2` >> $LOG_F 
 declare RB
