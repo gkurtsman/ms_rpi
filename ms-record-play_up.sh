@@ -6,8 +6,10 @@ date >> $LOG_F
 NUM_FL=/var/opt/order.txt
 RB_COUNTER=/var/opt/rb.txt
 DEV_DISK=/dev/sda1
-LED_GPIO=27
+PROG_DIR=/home/bor/Develop/ms_rpi/ms_record_play
 PROG_DIR=/home/bor/Develop/ms_record/ms_up_1.0/ms_record_play
+HEAT_GPIO_PIN=18
+echo 'cd = '`ls $PROG_DIR/../../ms_rpi -ld | cut -d\> -f2` >> $LOG_F 
 declare RB
 
 function fname_create
@@ -34,7 +36,6 @@ function disk_space
 }
 
 ONE=1
-umount $DEV_DISK
 if [ -z $1 ]
 then
 	BAG_DIR_NAME=/mnt/bigflash
@@ -44,7 +45,7 @@ else
 fi
 sleep 2
 BASE_BAG_DIR=(`basename $DEV_DISK`)
-mount $DEV_DISK $BAG_DIR_NAME 2>> $LOG_F
+mount | grep $BASE_BAG_DIR >> $LOG_F
 if [ $? != 0 ]; then
 	sleep 2
 	mount $DEV_DISK $BAG_DIR_NAME 2>> $LOG_F
@@ -75,13 +76,13 @@ else
 	echo "$RB" > $RB_COUNTER
 fi
 fname_create
-while ms-record-play -r$BAG_DIR_NAME/$FL.bag -j$PROG_DIR/advanced_mode.json 1>> $LOG_F 2>&1; do
+cp $LOG_F $BAG_DIR_NAME 
+echo $HEAT_GPIO_PIN > /sys/class/gpio/export
+echo out > /sys/class/gpio/gpio$HEAT_GPIO_PIN/direction
+while ms-record-play -r$BAG_DIR_NAME/$FL.bag 1>> $LOG_F 2>&1; do
 echo "ms-record-play ret int="$? >> $LOG_F
 
-sleep 12
 sync
-echo "df second" >> $LOG_F
-df $DEV_DISK >> $LOG_F
 
 disk_space;
 if [ $? != 0 ] ; then
@@ -90,18 +91,8 @@ if [ $? != 0 ] ; then
 	exit 1
 fi
 
-# vcgencmd measure_temp > /tmp/temperature.txt;
-# TMPR=(`cat /tmp/temperature.txt`)
-# TMPR=$(echo "$TMPR" | cut -f 1 -d "'")
-# TMPR=$(echo "$TMPR" | cut -f 2 -d "=")
-# TMPR=$(echo "$TMPR" | cut -f 1 -d ".")
-# declare -i TMPRI=$TMPR
-# declare -i LIM_TMPR=90
-# if [ $TMPRI -gt $LIM_TMPR ]; then
-#	echo "temp is high" >> $LOG_F
-# fi
-
 fname_create;
 done
 echo "ms-record-play ret ext="$? >> $LOG_F
 df $DEV_DISK >> $LOG_F
+cp $LOG_F $BAG_DIR_NAME 

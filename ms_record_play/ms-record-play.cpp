@@ -78,7 +78,7 @@ static void usage (std::string& prog_name)
 //	rs2::align align_to(RS2_STREAM_DEPTH);
 	rs2::colorizer color_map;
 
-#if ARCH == 1
+#if (ARCH == 1) || (ARCH == 2)
 GPIOClass::GPIOClass()
 {
 	this->gpionum = "40";	//GPIO4 is default
@@ -409,13 +409,8 @@ public:
 				for (int i = 0; i < frames.size(); i++) {
 					rs2::frame new_frame = frames[i];
 					int stream_id = new_frame.get_profile().unique_id();
-#if ARCH == 0 || ARCH == 2
 					view.second.frames_per_stream[stream_id] =
 						view.second.colorize_frame.process(new_frame);
-#else
-					view.second.frames_per_stream[stream_id] =
-						view.second.colorize_frame.process(new_frame);
-#endif
 				}
 				return true;
 //			}
@@ -455,13 +450,8 @@ public:
 				{
 					rs2::frame new_frame = frames[i];
 					int stream_id = new_frame.get_profile().unique_id();
-#if ARCH == 0 || ARCH == 2
 					view.second.frames_per_stream[stream_id] =
 						view.second.colorize_frame.process(new_frame);
-#else
-					view.second.frames_per_stream[stream_id] =
-						view.second.colorize_frame.process(new_frame);
-#endif
 				}
 			}
 		}
@@ -510,7 +500,7 @@ HERE: to include post-processing
 
 	std::string pname (argv[0]);
     device_container connected_devices;
-#if ARCH == 1
+#if (ARCH == 1) || (ARCH == 2)
 	std::string inputstate;
 	GPIOClass *run_led = new GPIOClass(RUN_LED);
 	GPIOClass *stop_button = new GPIOClass(STOP_BUTTON);
@@ -575,7 +565,6 @@ HERE: to include post-processing
 	}
 	if (!record_time)
 		record_time = MAX_RECORD_TIME;
-#if ARCH == 1
 #ifdef WDT
 	int watchdog_fd = open("/dev/watchdog", O_WRONLY);
 
@@ -603,8 +592,7 @@ HERE: to include post-processing
 			printf ("cannot ping WDT\n");
 		sleep(2);
 	}
-#endif	
-#endif /* ARCH == 1 */
+#endif // WDT
 
 	connected_devices.enable_device(action, filename);
 
@@ -692,11 +680,10 @@ HERE: to include post-processing
 		rs2::frameset frames;
 		int bad_sequence_ln = 0;
 
-#if ARCH == 0 || ARCH == 2
+#if ARCH == 0
 		std::string line;
 
 		while (1) {
-#if 1
 			struct timeval tv;
 			ret = gettimeofday(&tv, NULL);
 			time_t end_sec = tv.tv_sec;
@@ -705,15 +692,6 @@ HERE: to include post-processing
 				usleep(50000);
 				break;
 			}
-#else
-			printf ("to stop print symbol 's' and <enter>\n");
-			std::getline(std::cin, line);
-			if (line.c_str()[0] == 's') {
-				connected_devices.pipe.stop();
-				usleep(50000);
-				break;
-			}
-#endif
 			if (end_sec - begin_sec > WORK_MODE_START_TIME) {
 				frames = connected_devices.pipe.wait_for_frames(FRAME_TIMEOUT + 5);
 				int ret = frame_estimation(frames);
@@ -729,7 +707,7 @@ HERE: to include post-processing
 			} 
 			
 		}
-#else	// ARCH = 1
+#else	// ARCH = 1 || ARCH == 2
 		printf ("to stop push button\n"); 
 #ifdef WDT
 		wdt_mark = begin_sec;
@@ -742,14 +720,6 @@ HERE: to include post-processing
 		run_led->setval_gpio("1");
 
 		while(1) {
-#if 0
-			usleep(500000);
-			stop_button->getval_gpio(inputstate);
-			if (inputstate == "1") {
-				run_led->setval_gpio("0");
-				goto button_exit;
-			}
-#endif
 			struct timeval tv;
 			ret = gettimeofday(&tv, NULL);
 			time_t end_sec = tv.tv_sec;
@@ -762,8 +732,9 @@ HERE: to include post-processing
 					std::cerr << "cannot ping WDT" << "\n";
 			}
 #endif
-			if (end_sec - begin_sec > MAX_RECORD_TIME) {
+			if (end_sec - begin_sec > record_time) {
 				connected_devices.pipe.stop();
+				usleep(50000);
 				break;
 			}
 			if (end_sec - begin_sec > WORK_MODE_START_TIME) {
@@ -798,14 +769,6 @@ HERE: to include post-processing
 	}
 //	connected_devices.~device_container();
 	return EXIT_SUCCESS;
-#if ARCH==1
-button_exit:
-	stop_button->unexport_gpio();
-	run_led->unexport_gpio();
-	delete stop_button;
-	delete run_led;
-	return BUTTON_EXIT;
-#endif
 }
 catch (const rs2::error & e)
 {

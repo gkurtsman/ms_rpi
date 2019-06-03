@@ -33,7 +33,7 @@
 #define TEMPERATURE_MIN_ALARM 0.0f
 #define TEMPERATURE_MAX_ALARM 45.0F
 
-#if ARCH == 1
+#if (ARCH == 1) || (ARCH == 2)
 #define RUN_LED			"13"
 #define STOP_BUTTON		"22"
 #define HEAT_DEV		"18"
