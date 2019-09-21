@@ -8,6 +8,7 @@
 #include "example.hpp"          // Include short list of convenience functions for rendering
 #include <rs_device.h>
 #include <rs_types.h>
+#include <librealsense2/rs_advanced_mode.hpp>
 #include <rs_types.hpp>
 #include <imgui.h>
 #include "imgui_impl_glfw.h"
@@ -71,6 +72,7 @@ static void usage (std::string& prog_name)
 	printf ("       arg is {-r,-p} [<file name>] - either (record to: '-r')\n");
 	printf ("       or (play from: '-p') file 'file name'.\n");
 	printf ("       -t time - recording time (sec)\n");
+	printf ("       -h heat control\n");
 }
  
 	rs2::align align_to(RS2_STREAM_COLOR);
@@ -174,24 +176,30 @@ std::string GPIOClass::get_gpionum(){
 
 }
 
-int temperature_control (rs2::sensor& sensor)
+bool bottom_down = false;
+bool bottom_up = false;
+bool top_down = false;
+bool top_up = false;
+
+int temperature_control (rs2::sensor& sensor, GPIOClass *heat_dev)
 {
 	float temperature = sensor.get_option(RS2_OPTION_PROJECTOR_TEMPERATURE);
 	if (temperature < TEMPERATURE_MIN) {
-		std::cout << "temperature min = " << temperature << "\n";
-		FILE *fp = popen ("echo 1 > /sys/class/gpio/gpio18/value","w");
-		pclose(fp);
-		if (temperature < TEMPERATURE_MIN_ALARM) {
-			std::cout << "temperature min alarm = " << temperature << "\n";
-			return -1;
+		if (!bottom_down) {
+			std::cout << "temperature min = " << temperature << "\n";
+			bottom_down = true;
 		}
+		top_up = false;
+		std::string val_1 ("1");
+		heat_dev->setval_gpio(val_1);
 	} else if (temperature > TEMPERATURE_MAX) {
-		std::cout << "temperature max = " << temperature << "\n";
-		FILE *fp = popen ("echo 0 > /sys/class/gpio/gpio18/value","w");
-		if (temperature > TEMPERATURE_MAX_ALARM) {
-			std::cout << "temperature max alarm = " << temperature << "\n";
+		if (!top_up) {
+			std::cout << "temperature max = " << temperature << "\n";
+			top_up = true;
 		}
-		pclose(fp);
+		bottom_down = false;
+		std::string val_0 ("0");
+		heat_dev->setval_gpio (val_0);
 	}
 	return 0;
 }
@@ -301,10 +309,12 @@ class device_container
 
 public:
 
-	rs2::pipeline pipe;
 	rs2::frameset frames;
 	long frame_count;
 	rs2::context ctx;
+	rs2::pipeline pipe;
+	rs2::pipeline_profile profile;
+	rs2::device device;
 
 	void enable_device(unsigned char op, std::string& filename)
 	{
@@ -321,6 +331,29 @@ public:
 				std::cout <<"No device detected. Is it plugged in?\n";
 				return;
 			}
+
+			profile = c.resolve(pipe);
+			device = profile.get_device();
+			if (device.is<rs400::advanced_mode>()) {
+				auto advanced = device.as<rs400::advanced_mode>();
+				if (!advanced.is_enabled())
+					advanced.toggle_advanced_mode(true);
+			}
+			rs2::depth_sensor depth_sensor = device.first<rs2::depth_sensor>();
+			if (depth_sensor.supports(RS2_OPTION_VISUAL_PRESET)) {
+				printf ("YES, depth sensor supports visual preset %d\n",
+					RS2_RS400_VISUAL_PRESET_DEFAULT);
+					depth_sensor.set_option(RS2_OPTION_VISUAL_PRESET,
+						RS2_RS400_VISUAL_PRESET_DEFAULT);
+				printf ("depth sensor visual preset value %g\n",
+					depth_sensor.get_option(RS2_OPTION_VISUAL_PRESET));
+			} else
+				printf ("ERROR, depth sensor doesn't supports visual preset\n");
+			if (depth_sensor.supports(RS2_OPTION_EMITTER_ENABLED)) {
+				depth_sensor.set_option(RS2_OPTION_EMITTER_ENABLED, 1.f); // Enable emitter
+				printf ("YES, emitter enabling is supported\n");
+			} else
+				throw rs2::error ("ERROR, emitter enabling ish't supported\n");
 
 			c.enable_stream(RS2_STREAM_DEPTH, -1, DEPTH_RES_WIDTH, DEPTH_RES_HEIGTH,
 				RS2_FORMAT_Z16, FRAME_RATE);
@@ -497,19 +530,11 @@ int main(int argc, char * argv[]) try
 HERE: to include post-processing
 */
 	time_t record_time = 0;
+	bool heat_ctrl = false;
 
 	std::string pname (argv[0]);
     device_container connected_devices;
-#if (ARCH == 1) || (ARCH == 2)
 	std::string inputstate;
-	GPIOClass *run_led = new GPIOClass(RUN_LED);
-	GPIOClass *stop_button = new GPIOClass(STOP_BUTTON);
-
-#ifdef WDT
-	time_t wdt_mark;
-#endif
-#endif
-
     connected_devices.ctx.set_devices_changed_callback([&](rs2::event_information& info)
     {
         connected_devices.remove_devices(info);
@@ -524,7 +549,7 @@ HERE: to include post-processing
 	std::string filename;
 	char action = '\0';
 
-	while ((op = (char)getopt(argc, argv, "r::p::j::t::")) != -1) {
+	while ((op = (char)getopt(argc, argv, "r::p::j::t::h")) != -1) {
 		dbg ("optarg=%s",optarg);
 
 		switch (op) {
@@ -558,11 +583,20 @@ HERE: to include post-processing
 			else
 				record_time = atol(argv[optind]);
 			break;
+		case 'h':
+			heat_ctrl = true;
+			break;
 		default:
 			usage(pname);
 			return EXIT_FAILURE;
 		}
 	}
+	GPIOClass *heat_dev = new GPIOClass(HEAT_DEV);
+	if (heat_ctrl) {
+		std::string outdir("out");
+		heat_dev->setdir_gpio(outdir);
+	}
+
 	if (!record_time)
 		record_time = MAX_RECORD_TIME;
 #ifdef WDT
@@ -612,11 +646,7 @@ HERE: to include post-processing
 		rs2::playback playback = device.as<rs2::playback>();
 		int64_t playback_total_duration = playback.get_duration().count();
 		std::string total_time = pretty_time(std::chrono::nanoseconds(playback_total_duration));
-#if ARCH == 1
-		printf ("total_time=%lldns, equal to %s\n",playback_total_duration,total_time.c_str());
-#else
 		printf ("total_time=%ldns, equal to %s\n",playback_total_duration,total_time.c_str());
-#endif
 	    window app(1280, 960, "CPP Multi-Camera Example");
 		while (app) {
 			auto playback_status = playback.current_status();
@@ -708,23 +738,15 @@ HERE: to include post-processing
 			
 		}
 #else	// ARCH = 1 || ARCH == 2
-		printf ("to stop push button\n"); 
 #ifdef WDT
 		wdt_mark = begin_sec;
 #endif
-		stop_button->export_gpio();
-		run_led->export_gpio();
-
-		stop_button->setdir_gpio("in");
-		run_led->setdir_gpio("out");
-		run_led->setval_gpio("1");
-
 		while(1) {
 			struct timeval tv;
 			ret = gettimeofday(&tv, NULL);
 			time_t end_sec = tv.tv_sec;
-
-			temperature_control (stereo_sensor);
+			if (heat_ctrl)
+				temperature_control (stereo_sensor, heat_dev);
 #ifdef WDT
 			if (end_sec - wdt_mark > WDT_PERIOD / 5) {
 				wdt_mark = end_sec;
@@ -754,10 +776,9 @@ HERE: to include post-processing
 			}
 		}
 //		connected_devices.pipe.stop();
-		stop_button->unexport_gpio();
-		run_led->unexport_gpio();
-		delete stop_button;
-		delete run_led;
+		if (heat_ctrl)
+			heat_dev->unexport_gpio();
+		delete heat_dev;
 #ifdef WDT
 		/* watchtog stopping:
 		if (write(watchdog_fd, "V", 1) < 0)

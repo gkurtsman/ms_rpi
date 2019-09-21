@@ -10,3 +10,5 @@ cv
 pyrealsense*.so*
 *.diff
 *.log
+tags
+data

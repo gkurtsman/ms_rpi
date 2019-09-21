@@ -28,10 +28,8 @@
 #define BAD_FRAMES_FOR_RESET	10	// frames
 
 #define ARRAY_LN(arr) sizeof(arr)/sizeof(arr[0])
-#define TEMPERATURE_MIN		5.0f
-#define TEMPERATURE_MAX		40.0f
-#define TEMPERATURE_MIN_ALARM 0.0f
-#define TEMPERATURE_MAX_ALARM 45.0F
+#define TEMPERATURE_MIN		20.0f
+#define TEMPERATURE_MAX		25.0f
 
 #if (ARCH == 1) || (ARCH == 2)
 #define RUN_LED			"13"
