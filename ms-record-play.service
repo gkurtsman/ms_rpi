@@ -1,9 +1,12 @@
 Unit]
 Description=record_play
+After=syslog.service multi-user.target
 
 [Service]
-Type=simple
-ExecStart=/home/bor/Develop/ms/ms_rpi/ms-record-play.sh
+Type=idle
+User=root
+WorkingDirectory=/home/bor/Develop/ms_rpi/ms_record_play
+ExecStart=/home/bor/Develop/ms/ms_rpi/ms-record-play_up.sh
 
 [Install]
 WantedBy=default.target
