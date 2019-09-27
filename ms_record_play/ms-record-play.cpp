@@ -180,10 +180,15 @@ bool bottom_down = false;
 bool bottom_up = false;
 bool top_down = false;
 bool top_up = false;
+bool init_temp_print = true;
 
 int temperature_control (rs2::sensor& sensor, GPIOClass *heat_dev)
 {
 	float temperature = sensor.get_option(RS2_OPTION_PROJECTOR_TEMPERATURE);
+	if (init_temp_print) {
+		printf ("temperature=%g\n",temperature);
+		init_temp_print = false;
+	}
 	if (temperature < TEMPERATURE_MIN) {
 		if (!bottom_down) {
 			std::cout << "temperature min = " << temperature << "\n";

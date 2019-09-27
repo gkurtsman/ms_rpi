@@ -6,7 +6,7 @@ After=syslog.service multi-user.target
 Type=idle
 User=root
 WorkingDirectory=/home/bor/Develop/ms_rpi/ms_record_play
-ExecStart=/home/bor/Develop/ms/ms_rpi/ms-record-play_up.sh
+ExecStart=/home/bor/Develop/ms_rpi/ms-record-play_up.sh
 
 [Install]
 WantedBy=default.target
