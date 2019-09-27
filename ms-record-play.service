@@ -1,5 +1,4 @@
-Unit]
-Description=record_play
+[Unit]
 After=syslog.service multi-user.target
 
 [Service]
