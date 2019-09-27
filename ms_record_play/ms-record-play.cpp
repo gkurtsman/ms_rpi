@@ -598,6 +598,7 @@ HERE: to include post-processing
 	}
 	GPIOClass *heat_dev = new GPIOClass(HEAT_DEV);
 	if (heat_ctrl) {
+		heat_dev->export_gpio();
 		std::string outdir("out");
 		heat_dev->setdir_gpio(outdir);
 	}
