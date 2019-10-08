@@ -75,6 +75,7 @@ else
 fi
 fname_create
 while date; do
+date >> $LOG_F
 ms-record-play -r$BAG_DIR_NAME/$FL.bag -h 1>> $LOG_F 2>&1;
 RETCODE=$?
 echo "RETCODE = " $RETCODE >>$LOG_F
