@@ -596,12 +596,14 @@ HERE: to include post-processing
 			return EXIT_FAILURE;
 		}
 	}
+#if (ARCH == 1) || (ARCH == 2) 
 	GPIOClass *heat_dev = new GPIOClass(HEAT_DEV);
 	if (heat_ctrl) {
 		heat_dev->export_gpio();
 		std::string outdir("out");
 		heat_dev->setdir_gpio(outdir);
 	}
+#endif
 
 	if (!record_time)
 		record_time = MAX_RECORD_TIME;
@@ -707,12 +709,11 @@ HERE: to include post-processing
 					roi.max_y=300;
 					rs2_error* e = nullptr;
 //					rs2_set_region_of_interest((const rs2_sensor*)&sensor, 200, 180, 440, 300, &e);
-				sensor.as<rs2::roi_sensor>().set_region_of_interest(roi);
+					sensor.as<rs2::roi_sensor>().set_region_of_interest(roi);
 				} else
 					printf ("%s\n","is not roi sensor");
 			}
 		}
-
 		rs2::frameset frames;
 		int bad_sequence_ln = 0;
 
